@@ -123,8 +123,8 @@
   .cell svg.gem {
     width: 76%; height: 76%; display: block;
     filter: drop-shadow(0 2px 3px rgba(10,10,30,.45));
-    animation: gem-in .16s ease-out;
   }
+  .cell svg.gem.new { animation: gem-in .16s ease-out; }
   @keyframes gem-in { from { transform: scale(.55); } to { transform: scale(1); } }
   .cell .x {
     color: rgba(13,18,32,.55); font-weight: 800; line-height: 1;
@@ -700,28 +700,45 @@ function autoXSet(q) {
     }
   return s;
 }
+// 盤面のマス要素は使い回し、変化したマスだけ書き換える。
+// （毎回作り直すと、置き済みの宝石の出現アニメーションが再生されて動いて見える）
+let cellEls = null, builtFor = null;
 function render() {
   if (!regions) return;
   const q = gems(), ax = autoxEl.checked ? autoXSet(q) : new Set();
   countEl.textContent = q.length;
-  boardEl.innerHTML = '';
-  const frag = document.createDocumentFragment();
-  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
-    const cell = document.createElement('div');
-    const g = regions[r][c];
-    cell.className = 'cell';
-    cell.style.background = colorOf[g].bg;
-    let inner = '';
-    if (state[r][c] === 2)
-      inner = '<span class="inner"><svg class="gem" style="color:' + colorOf[g].gem + '"><use href="#gem"/></svg></span>';
-    else if (state[r][c] === 1)
-      inner = '<span class="inner"><span class="x">✕</span></span>';
-    else if (ax.has(r + ',' + c))
-      inner = '<span class="inner"><span class="x auto">✕</span></span>';
-    cell.innerHTML = inner;
-    frag.appendChild(cell);
+  if (builtFor !== regions || !cellEls || cellEls.length !== N * N) {
+    boardEl.innerHTML = '';
+    cellEls = [];
+    const frag = document.createDocumentFragment();
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+      const cell = document.createElement('div');
+      cell.className = 'cell';
+      cell.style.background = colorOf[regions[r][c]].bg;
+      cell.dataset.content = '';
+      frag.appendChild(cell);
+      cellEls.push(cell);
+    }
+    boardEl.appendChild(frag);
+    builtFor = regions;
   }
-  boardEl.appendChild(frag);
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+    const cell = cellEls[r * N + c];
+    cell.classList.remove('mistake');
+    const g = regions[r][c];
+    const content = state[r][c] === 2 ? 'gem' : state[r][c] === 1 ? 'x'
+      : ax.has(r + ',' + c) ? 'autox' : '';
+    if (cell.dataset.content === content) continue; // 変化なし: 触らない
+    cell.dataset.content = content;
+    if (content === 'gem')
+      cell.innerHTML = '<span class="inner"><svg class="gem new" style="color:' + colorOf[g].gem + '"><use href="#gem"/></svg></span>';
+    else if (content === 'x')
+      cell.innerHTML = '<span class="inner"><span class="x">✕</span></span>';
+    else if (content === 'autox')
+      cell.innerHTML = '<span class="inner"><span class="x auto">✕</span></span>';
+    else
+      cell.innerHTML = '';
+  }
   if (!cleared && !gameOver && q.length === N) {
     cleared = true;
     clearInterval(timerId);
