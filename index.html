@@ -58,14 +58,14 @@
 
   .status {
     width: min(96vw, 560px); height: 36px;
-    display: flex; gap: 12px; align-items: center; justify-content: center;
+    display: flex; gap: 8px; align-items: center; justify-content: center;
     margin-bottom: 4px;
   }
   .pill {
     display: inline-flex; align-items: center; gap: 6px;
-    background: #ffffff; border-radius: 999px; padding: 5px 18px;
-    font-size: 16px; font-weight: 800; color: #2a3350;
-    min-width: 118px; justify-content: center; font-variant-numeric: tabular-nums;
+    background: #ffffff; border-radius: 999px; padding: 5px 12px;
+    font-size: 15px; font-weight: 800; color: #2a3350;
+    min-width: 96px; justify-content: center; font-variant-numeric: tabular-nums;
     box-shadow: 0 3px 12px rgba(0,0,0,.35);
   }
   .pill svg { width: 19px; height: 19px; color: #e563a8; }
@@ -131,11 +131,11 @@
     font-size: calc(100cqw / var(--n) * .42);
   }
   .cell .x.auto { color: rgba(13,18,32,.27); }
-  .cell.bad {
-    background-image: repeating-linear-gradient(45deg, rgba(255,23,68,.55) 0 9px, rgba(255,23,68,.25) 9px 18px) !important;
-    box-shadow: inset 0 0 0 3px rgba(255,23,68,.9);
+  .cell.mistake { animation: mistake-flash .5s ease; }
+  @keyframes mistake-flash {
+    0%, 100% { box-shadow: inset 0 0 0 0 rgba(255,23,68,0); }
+    30% { box-shadow: inset 0 0 0 4px rgba(255,23,68,.95); transform: scale(.92); }
   }
-  .cell.bad svg.gem { filter: drop-shadow(0 0 7px rgba(255,0,60,.95)); }
 
   #generating {
     position: absolute; inset: 0; z-index: 3;
@@ -214,10 +214,11 @@
 
   <div class="status">
     <span class="pill"><svg><use href="#gem"/></svg><span><span class="count" id="count">0</span>/<span class="total" id="total">8</span></span></span>
+    <span class="pill" id="lives">❤️❤️❤️</span>
     <span class="pill" id="timer">⏱ 0:00</span>
   </div>
 
-  <p class="rule-line">各色・各行・各列に宝石は1つ／宝石同士は接触禁止<br>タップで✕の付け外し／ダブルタップで宝石</p>
+  <p class="rule-line">各色・各行・各列に宝石は1つ／宝石同士は接触禁止<br>タップで✕／ダブルタップで宝石／ミスでライフ-1</p>
 
   <div class="board-area">
     <div class="board-wrap" id="board-wrap">
@@ -592,6 +593,8 @@ let state = null; // 0=空 1=✕ 2=宝石
 let history = [];
 let lastTap = null; // {r, c, time, historyPushed} ダブルタップ判定用
 let cleared = false, startTime = null, timerId = null;
+const MAX_LIVES = 3;
+let lives = MAX_LIVES, gameOver = false;
 let generating = false;
 let prefetched = null; // {key, puzzle} 次の盤面を先読み生成しておく
 let prefetchToken = 0;
@@ -602,6 +605,7 @@ const countEl = document.getElementById('count');
 const totalEl = document.getElementById('total');
 const clearEl = document.getElementById('clear');
 const timerEl = document.getElementById('timer');
+const livesEl = document.getElementById('lives');
 const autoxEl = document.getElementById('autox');
 const genEl = document.getElementById('generating');
 const newBtn = document.getElementById('new');
@@ -634,11 +638,17 @@ function prefetchNext() {
   });
 }
 
+function updateLives() {
+  livesEl.textContent = '❤️'.repeat(Math.max(lives, 0)) + '🤍'.repeat(Math.max(MAX_LIVES - lives, 0));
+}
+function resetLives() {
+  lives = MAX_LIVES; gameOver = false; updateLives();
+}
 function applyPuzzle(puzzle) {
   regions = puzzle.regions; solution = puzzle.solution;
   colorOf = shuffle([...PALETTE]).slice(0, N);
   state = Array.from({ length: N }, () => new Array(N).fill(0));
-  history = []; cleared = false; lastTap = null;
+  history = []; cleared = false; lastTap = null; resetLives();
   clearEl.classList.remove('show');
   totalEl.textContent = N;
   boardWrapEl.style.setProperty('--n', N);
@@ -679,17 +689,6 @@ function gems() {
   for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (state[r][c] === 2) q.push([r, c]);
   return q;
 }
-function conflictSet(q) {
-  const bad = new Set();
-  for (let i = 0; i < q.length; i++) for (let j = i + 1; j < q.length; j++) {
-    const [r1, c1] = q[i], [r2, c2] = q[j];
-    if (r1 === r2 || c1 === c2 || regions[r1][c1] === regions[r2][c2] ||
-        (Math.abs(r1 - r2) <= 1 && Math.abs(c1 - c2) <= 1)) {
-      bad.add(r1 + ',' + c1); bad.add(r2 + ',' + c2);
-    }
-  }
-  return bad;
-}
 // 置いた宝石と競合するマス（自動✕表示とヒントの候補判定で共用）
 function autoXSet(q) {
   const s = new Set();
@@ -703,14 +702,14 @@ function autoXSet(q) {
 }
 function render() {
   if (!regions) return;
-  const q = gems(), bad = conflictSet(q), ax = autoxEl.checked ? autoXSet(q) : new Set();
+  const q = gems(), ax = autoxEl.checked ? autoXSet(q) : new Set();
   countEl.textContent = q.length;
   boardEl.innerHTML = '';
   const frag = document.createDocumentFragment();
   for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
     const cell = document.createElement('div');
     const g = regions[r][c];
-    cell.className = 'cell' + (bad.has(r + ',' + c) ? ' bad' : '');
+    cell.className = 'cell';
     cell.style.background = colorOf[g].bg;
     let inner = '';
     if (state[r][c] === 2)
@@ -723,9 +722,10 @@ function render() {
     frag.appendChild(cell);
   }
   boardEl.appendChild(frag);
-  if (!cleared && q.length === N && bad.size === 0) {
+  if (!cleared && !gameOver && q.length === N) {
     cleared = true;
     clearInterval(timerId);
+    clearEl.textContent = '🎉 ぜんぶ集まった！クリア！ 🎉';
     clearEl.classList.add('show');
     celebrate();
   }
@@ -767,9 +767,26 @@ function placeHintX() {
 // undoはダブルタップ全体で1回分（1回目のタップ前の状態）に戻る。
 const DOUBLE_TAP_MS = 350;
 function handleTap(r, c) {
-  if (cleared || generating || !regions) return;
+  if (cleared || gameOver || generating || !regions) return;
   const now = performance.now();
   if (lastTap && lastTap.r === r && lastTap.c === c && now - lastTap.time <= DOUBLE_TAP_MS) {
+    if (state[r][c] !== 2 && solution[r] !== c) {
+      // 間違った位置: 宝石は置けず、ライフが1つ減る（undoでも戻らない）
+      state[r][c] = lastTap.prevState;
+      if (lastTap.historyPushed) history.pop();
+      lastTap = null;
+      lives--; updateLives();
+      render();
+      const cellEl = boardEl.children[r * N + c];
+      if (cellEl) cellEl.classList.add('mistake');
+      if (lives <= 0) {
+        gameOver = true;
+        clearInterval(timerId);
+        clearEl.textContent = '💔 ライフがなくなった…';
+        clearEl.classList.add('show');
+      }
+      return;
+    }
     if (!lastTap.historyPushed) pushHistory(); // 宝石マスへの1回目は履歴を積んでいない
     state[r][c] = state[r][c] === 2 ? 0 : 2;
     lastTap = null;
@@ -777,13 +794,14 @@ function handleTap(r, c) {
     return;
   }
   let historyPushed = false;
+  const prevState = state[r][c];
   if (state[r][c] === 0 || state[r][c] === 1) {
     pushHistory();
     historyPushed = true;
     state[r][c] = state[r][c] === 0 ? 1 : 0;
     render();
   }
-  lastTap = { r, c, time: now, historyPushed };
+  lastTap = { r, c, time: now, historyPushed, prevState };
 }
 
 // なぞってまとめて✕付け／消し（pointer events: タッチ・マウス共通）
@@ -817,7 +835,7 @@ function paintLine(r0, c0, r1, c1) {
   if (changed) render();
 }
 boardEl.addEventListener('pointerdown', e => {
-  if (cleared || generating || !regions || drag) return;
+  if (cleared || gameOver || generating || !regions || drag) return;
   const cell = cellFromEvent(e);
   if (!cell) return;
   e.preventDefault();
@@ -901,18 +919,18 @@ document.getElementById('reset').addEventListener('click', () => {
   if (!regions || generating) return;
   history.push(state.map(row => [...row]));
   state = Array.from({ length: N }, () => new Array(N).fill(0));
-  cleared = false; lastTap = null; clearEl.classList.remove('show');
+  cleared = false; lastTap = null; resetLives(); clearEl.classList.remove('show');
   startTime = Date.now(); clearInterval(timerId); timerId = setInterval(tick, 500); tick();
   render();
 });
 document.getElementById('undo').addEventListener('click', () => {
-  if (!history.length || generating) return;
+  if (!history.length || generating || gameOver) return;
   state = history.pop();
   cleared = false; lastTap = null; clearEl.classList.remove('show');
   render();
 });
 document.getElementById('hint').addEventListener('click', () => {
-  if (cleared || generating || !regions) return;
+  if (cleared || gameOver || generating || !regions) return;
   placeHintX();
 });
 autoxEl.addEventListener('change', () => { saveSettings(); render(); });
