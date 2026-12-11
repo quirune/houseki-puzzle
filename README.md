@@ -1,1 +1,1 @@
-# hoshi-puzzle
+# houseki-puzzle
