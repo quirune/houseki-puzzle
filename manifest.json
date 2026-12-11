@@ -1,1 +1,20 @@
-{"background_color":"#0b1020","description":"各行・各列・各色に宝石を1つずつ置く推理パズル。答えは1つだけ、推理だけで解ける盤面だけが出ます。","display":"standalone","icons":[{"purpose":"any","sizes":"192x192","src":"icon-192.png","type":"image/png"},{"purpose":"any","sizes":"512x512","src":"icon-512.png","type":"image/png"},{"purpose":"maskable","sizes":"512x512","src":"icon-512.png","type":"image/png"}],"lang":"ja","name":"ほうせきパズル","orientation":"portrait","scope":".","short_name":"ほうせきパズル","start_url":".","theme_color":"#0b1020"}
+{
+  "background_color": "#0b1020",
+  "description": "各行・各列・各色に宝石を1つずつ置く推理パズル。答えは1つだけ、推理だけで解ける盤面だけが出ます。",
+  "display": "standalone",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "lang": "ja",
+  "name": "ほうせきパズル",
+  "orientation": "portrait",
+  "scope": ".",
+  "short_name": "ほうせきパズル",
+  "start_url": ".",
+  "theme_color": "#0b1020"
+}
