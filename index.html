@@ -4,59 +4,54 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ほうせきパズル</title>
+<meta name="theme-color" content="#0b1020">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ほうせきパズル">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html { scrollbar-gutter: stable; }
   body {
     font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif;
     background:
-      radial-gradient(1.5px 1.5px at 12% 18%, rgba(255,255,255,.9) 50%, transparent 51%),
-      radial-gradient(1px 1px at 82% 10%, rgba(255,233,168,.9) 50%, transparent 51%),
-      radial-gradient(1.5px 1.5px at 30% 72%, rgba(255,255,255,.7) 50%, transparent 51%),
-      radial-gradient(1px 1px at 90% 58%, rgba(207,232,255,.9) 50%, transparent 51%),
-      radial-gradient(1px 1px at 58% 34%, rgba(255,255,255,.8) 50%, transparent 51%),
-      radial-gradient(1.5px 1.5px at 6% 88%, rgba(255,214,242,.8) 50%, transparent 51%),
-      radial-gradient(1px 1px at 68% 90%, rgba(255,255,255,.7) 50%, transparent 51%),
-      radial-gradient(ellipse 90% 55% at 50% -8%, #4a2b63 0%, transparent 60%),
-      radial-gradient(ellipse 70% 45% at 85% 105%, #233a6b 0%, transparent 60%),
-      linear-gradient(180deg, #241536 0%, #17102b 55%, #100a20 100%);
+      radial-gradient(ellipse 90% 50% at 50% -10%, #1b2745 0%, transparent 60%),
+      linear-gradient(180deg, #10182c 0%, #0b1020 55%, #080d1a 100%);
     background-attachment: fixed;
-    color: #f6f1ff;
-    min-height: 100vh;
+    color: #f2f5fc;
+    min-height: 100dvh;
     display: flex; flex-direction: column; align-items: center;
-    padding: 22px 12px 44px;
+    padding: 0 12px 36px;
     user-select: none; -webkit-user-select: none;
     -webkit-tap-highlight-color: transparent;
   }
   h1 {
-    font-size: clamp(28px, 7vw, 40px); letter-spacing: .1em; font-weight: 800;
-    display: flex; align-items: center; gap: .18em;
-    background: linear-gradient(92deg, #ffd6ec, #c9b8ff 45%, #a8e6ff);
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-    filter: drop-shadow(0 2px 10px rgba(190,150,255,.45));
+    font-size: clamp(24px, 5.5dvh, 40px); letter-spacing: .1em; font-weight: 800;
+    display: flex; align-items: center; gap: .18em; color: #ffffff;
   }
   h1 svg { width: .95em; height: .95em; color: #ff8fc7; filter: drop-shadow(0 2px 6px rgba(255,120,190,.6)); }
-  .sub { margin: 8px 0 16px; font-size: 14px; color: #d8cdf5; text-align: center; line-height: 1.75; }
 
   .panel {
     width: min(94vw, 540px);
-    background: rgba(255,255,255,.07);
-    border: 1px solid rgba(255,255,255,.16);
+    background: rgba(255,255,255,.05);
+    border: 1px solid rgba(255,255,255,.1);
     border-radius: 18px;
     padding: 12px 14px;
-    backdrop-filter: blur(8px);
     display: flex; flex-direction: column; gap: 10px;
-    margin-bottom: 14px;
+    margin: 12px 0 10px;
   }
   .setting-row { display: flex; align-items: center; gap: 10px; }
-  .setting-label { font-size: 13px; font-weight: bold; color: #e6dcff; width: 3.2em; flex: none; letter-spacing: .06em; }
+  .setting-label { font-size: 13px; font-weight: bold; color: #c9d4ea; width: 3.2em; flex: none; letter-spacing: .06em; }
   .segmented {
-    flex: 1; display: flex; background: rgba(10,6,26,.45);
-    border: 1px solid rgba(255,255,255,.14); border-radius: 999px; padding: 3px; gap: 3px;
+    flex: 1; display: flex; background: rgba(4,7,16,.55);
+    border: 1px solid rgba(255,255,255,.1); border-radius: 999px; padding: 3px; gap: 3px;
   }
   .segmented button {
-    flex: 1; font-family: inherit; font-size: 14px; font-weight: bold; cursor: pointer;
-    border: none; border-radius: 999px; padding: 7px 0; background: transparent; color: #cbbff2;
+    flex: 1; font-family: inherit; font-size: 13.5px; font-weight: bold; cursor: pointer;
+    border: none; border-radius: 999px; padding: 7px 1px; background: transparent; color: #aebbd6;
     transition: background .15s, color .15s; white-space: nowrap;
   }
   .segmented button.active {
@@ -65,39 +60,63 @@
   }
 
   .status {
-    width: min(94vw, 540px); height: 38px;
-    display: flex; gap: 10px; align-items: center; justify-content: center;
-    margin-bottom: 10px;
+    width: min(94vw, 540px); height: 40px;
+    display: flex; gap: 12px; align-items: center; justify-content: center;
+    margin-bottom: 8px;
   }
   .pill {
     display: inline-flex; align-items: center; gap: 6px;
-    background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.16);
-    border-radius: 999px; padding: 6px 16px; font-size: 15px; font-weight: bold;
-    min-width: 128px; justify-content: center; font-variant-numeric: tabular-nums;
+    background: #ffffff; border-radius: 999px; padding: 7px 20px;
+    font-size: 16px; font-weight: 800; color: #2a3350;
+    min-width: 132px; justify-content: center; font-variant-numeric: tabular-nums;
+    box-shadow: 0 3px 12px rgba(0,0,0,.35);
   }
-  .pill svg { width: 18px; height: 18px; color: #ff8fc7; }
-  .pill .count { color: #ffd9ec; }
+  .pill svg { width: 19px; height: 19px; color: #e563a8; }
+  .pill .count { color: #22a93c; }
+  .pill .total { color: #b3543f; }
 
+  .chips {
+    width: min(94vw, 540px);
+    display: flex; gap: 8px; margin-bottom: 12px;
+  }
+  .chip {
+    flex: 1; background: #1a2236; border-radius: 12px;
+    padding: 10px 6px; text-align: center;
+    font-size: 13px; font-weight: bold; color: #aebbd6; line-height: 1.45;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .app {
+    height: 100dvh; width: 100%;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 14px 0 12px;
+  }
+  .board-area {
+    flex: 1; min-height: 0; width: 100%;
+    display: flex; align-items: center; justify-content: center;
+  }
   .board-wrap {
     position: relative;
-    width: min(94vw, 540px);
+    height: min(100%, 94vw, 540px);
     aspect-ratio: 1 / 1;
     container-type: inline-size;
+  }
+  @media (max-height: 640px) {
+    .chips { display: none; }
+    .panel { padding: 8px 12px; }
   }
   #board {
     position: absolute; inset: 0;
     display: grid;
     grid-template-columns: repeat(var(--n), minmax(0, 1fr));
     grid-template-rows: repeat(var(--n), minmax(0, 1fr));
-    border: 3px solid rgba(246,236,255,.92);
-    border-radius: 16px; overflow: hidden;
-    box-shadow: 0 14px 44px rgba(0,0,0,.5), 0 0 36px rgba(190,130,255,.35);
-    touch-action: manipulation;
-    background: #2a1c44;
+    gap: max(3px, calc(100cqw / var(--n) * .075));
+    touch-action: none;
   }
   .cell {
     position: relative; min-width: 0; min-height: 0; overflow: hidden;
-    cursor: pointer; border: 0 solid rgba(46,26,74,.6);
+    cursor: pointer;
+    border-radius: calc(100cqw / var(--n) * .17);
   }
   .cell .inner {
     position: absolute; inset: 0;
@@ -105,23 +124,26 @@
     pointer-events: none;
   }
   .cell svg.gem {
-    width: 74%; height: 74%; display: block;
-    filter: drop-shadow(0 2px 3px rgba(40,10,60,.45));
+    width: 76%; height: 76%; display: block;
+    filter: drop-shadow(0 2px 3px rgba(10,10,30,.45));
     animation: gem-in .16s ease-out;
   }
   @keyframes gem-in { from { transform: scale(.55); } to { transform: scale(1); } }
   .cell .x {
-    color: rgba(46,26,74,.6); font-weight: 800; line-height: 1;
+    color: rgba(13,18,32,.55); font-weight: 800; line-height: 1;
     font-size: calc(100cqw / var(--n) * .42);
   }
-  .cell .x.auto { color: rgba(46,26,74,.26); }
-  .cell.bad { background-image: repeating-linear-gradient(45deg, rgba(255,45,85,.5) 0 9px, rgba(255,45,85,.22) 9px 18px) !important; }
+  .cell .x.auto { color: rgba(13,18,32,.27); }
+  .cell.bad {
+    background-image: repeating-linear-gradient(45deg, rgba(255,23,68,.55) 0 9px, rgba(255,23,68,.25) 9px 18px) !important;
+    box-shadow: inset 0 0 0 3px rgba(255,23,68,.9);
+  }
   .cell.bad svg.gem { filter: drop-shadow(0 0 7px rgba(255,0,60,.95)); }
 
   #generating {
     position: absolute; inset: 0; z-index: 3;
     display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
-    background: rgba(24,14,44,.72); border-radius: 16px; backdrop-filter: blur(3px);
+    background: rgba(10,15,30,.78); border-radius: 16px; backdrop-filter: blur(3px);
     font-size: 16px; font-weight: bold; color: #f3eaff; letter-spacing: .08em;
   }
   #generating.show { display: flex; }
@@ -129,7 +151,7 @@
   @keyframes spin-gem { 0% { transform: rotate(-14deg) scale(1); } 50% { transform: rotate(14deg) scale(1.12); } 100% { transform: rotate(-14deg) scale(1); } }
 
   #clear {
-    height: 46px; display: flex; align-items: center; justify-content: center;
+    height: 42px; flex: none; display: flex; align-items: center; justify-content: center;
     font-size: clamp(20px, 5.4vw, 28px); font-weight: 800; color: #ffe3f1;
     text-shadow: 0 0 18px rgba(255,150,205,.9);
     visibility: hidden;
@@ -150,20 +172,20 @@
   .controls button:active { transform: translateY(1px); }
   .controls button:disabled { opacity: .45; cursor: default; transform: none; }
   .controls button.sub-btn {
-    background: rgba(255,255,255,.1); color: #efe8ff; box-shadow: none;
-    border: 1px solid rgba(255,255,255,.3);
+    background: rgba(255,255,255,.08); color: #e8eefb; box-shadow: none;
+    border: 1px solid rgba(255,255,255,.25);
   }
   label.toggle {
     display: inline-flex; align-items: center; gap: 7px; font-size: 14px; cursor: pointer;
-    background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.28);
+    background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.22);
     border-radius: 999px; padding: 10px 16px;
   }
   label.toggle input { width: 17px; height: 17px; accent-color: #e563a8; }
 
-  .rules { margin-top: 24px; width: min(94vw, 540px); font-size: 13.5px; color: #c4b8ea; line-height: 1.95; }
-  .rules b { color: #f3eaff; }
-  .credit { margin-top: 14px; font-size: 11px; color: #8d7fc0; }
-  .credit a { color: #a995dd; }
+  .rules { margin-top: 10px; width: min(94vw, 540px); font-size: 13.5px; color: #93a3c4; line-height: 1.95; }
+  .rules b { color: #e8eefb; }
+  .credit { margin-top: 14px; font-size: 11px; color: #5f6f92; }
+  .credit a { color: #7f92ba; }
   .sparkle { position: fixed; pointer-events: none; z-index: 10; animation: fall 2.2s ease-in forwards; }
   .sparkle svg { width: 22px; height: 22px; display: block; }
   @keyframes fall { to { transform: translateY(105vh) rotate(320deg); opacity: 0; } }
@@ -171,8 +193,8 @@
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="gem" viewBox="0 0 512 512"><polygon points="509.344,159.094 509.344,159.078 428.906,76.625 375.906,159.094" fill="currentColor" fill-opacity="0.62"/><polygon points="188.531,192.547 256,445.063 323.484,192.547" fill="currentColor" fill-opacity="1.0"/><polygon points="198.953,159.094 312.453,159.094 312.453,159.078 254.797,79.625 198.953,159.078" fill="currentColor" fill-opacity="0.85"/><polygon points="344.422,146.188 395.375,66.938 286.906,66.938 344.406,146.188" fill="currentColor" fill-opacity="0.72"/><polygon points="222.844,66.938 116.625,66.938 167.375,145.844" fill="currentColor" fill-opacity="0.55"/><polygon points="83.094,76.625 2.656,159.078 2.656,159.094 136.125,159.094" fill="currentColor" fill-opacity="0.48"/><polygon points="0,192.547 220.313,441.094 220.328,441.125 153.906,192.547" fill="currentColor" fill-opacity="0.8"/><polygon points="358.094,192.547 291.688,441.125 291.703,441.094 512,192.547" fill="currentColor" fill-opacity="0.68"/></symbol></defs></svg>
+  <main class="app">
   <h1><svg><use href="#gem"/></svg>ほうせきパズル<svg><use href="#gem"/></svg></h1>
-  <p class="sub">各行・各列・各色のエリアに、宝石を1つずつ置こう。<br>宝石同士は、ななめも含めて隣り合えないよ。</p>
 
   <div class="panel">
     <div class="setting-row">
@@ -182,6 +204,9 @@
         <button data-size="7">7×7</button>
         <button data-size="8">8×8</button>
         <button data-size="9">9×9</button>
+        <button data-size="10">10×10</button>
+        <button data-size="11">11×11</button>
+        <button data-size="12">12×12</button>
       </div>
     </div>
     <div class="setting-row">
@@ -190,18 +215,27 @@
         <button data-level="1">やさしい</button>
         <button data-level="2">ふつう</button>
         <button data-level="3">むずかしい</button>
+        <button data-level="4">ウルトラ級</button>
       </div>
     </div>
   </div>
 
   <div class="status">
-    <span class="pill"><svg><use href="#gem"/></svg><span><span class="count" id="count">0</span> / <span id="total">8</span></span></span>
+    <span class="pill"><svg><use href="#gem"/></svg><span><span class="count" id="count">0</span>/<span class="total" id="total">8</span></span></span>
     <span class="pill" id="timer">⏱ 0:00</span>
   </div>
 
-  <div class="board-wrap" id="board-wrap">
-    <div id="board"></div>
-    <div id="generating"><svg><use href="#gem"/></svg><span>盤面をつくっています…</span></div>
+  <div class="chips">
+    <div class="chip">各色に宝石は1つ</div>
+    <div class="chip">各行・各列に宝石は1つ</div>
+    <div class="chip">宝石同士は接触禁止</div>
+  </div>
+
+  <div class="board-area">
+    <div class="board-wrap" id="board-wrap">
+      <div id="board"></div>
+      <div id="generating"><svg><use href="#gem"/></svg><span>盤面をつくっています…</span></div>
+    </div>
   </div>
   <div id="clear">🎉 ぜんぶ集まった！クリア！ 🎉</div>
 
@@ -212,6 +246,7 @@
     <button id="hint" class="sub-btn">💡 ヒント</button>
     <label class="toggle"><input type="checkbox" id="autox" checked>置いたら自動で✕</label>
   </div>
+  </main>
 
   <div class="rules">
     <b>遊び方</b><br>
@@ -226,405 +261,328 @@
 <script>
 // ===== ほうせきパズル 生成ロジック =====
 // 保証: (1) 解はちょうど1つ (2) 推理だけで全駒が確定する（当てずっぽう不要）
-// レベル: 1=やさしい（基本推論のみ） 2=ふつう（＋収まり推論） 3=むずかしい（＋部分集合推論）
-const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+// レベル: 1=やさしい（基本推論のみ） 2=ふつう（＋収まり推論を複数回）
+//         3=むずかしい（＋部分集合推論、停滞3回以上、序盤の確定少なめ）
+//         4=ウルトラ級（部分集合推論を多用、停滞4回以上、序盤の確定ほぼなし）
+// 生成方式: 解配置を固定し、領域境界を少しずつ動かす山登り法で
+// 「推理ソルバーの進み具合＋難易度指標」を最大化する。
+// 推理で全確定すれば解の一意性も自動的に保証される。
 
-function randSolution(N) {
-  const p = new Array(N).fill(-1), used = new Set();
-  (function bt(r) {
-    if (r === N) return true;
-    for (const c of shuffle([...Array(N).keys()])) {
-      if (used.has(c) || (r > 0 && Math.abs(p[r - 1] - c) <= 1)) continue;
-      p[r] = c; used.add(c);
-      if (bt(r + 1)) return true;
-      used.delete(c); p[r] = -1;
+// ===== ほうせきパズル 生成ロジック =====
+// 保証: (1) 解はちょうど1つ (2) 推理だけで全駒が確定する（当てずっぽう不要）
+// レベル: 1=やさしい（基本推論のみ） 2=ふつう（＋収まり推論） 3=むずかしい（＋部分集合推論）
+// 生成方式: 解配置を固定し、領域境界を少しずつ動かす山登り法で
+// 「推理ソルバーの進み具合」を最大化する。推理で全確定すれば解の一意性も自動的に保証される。
+const shuffle = a => { for (let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const popcnt = x => { x-=x>>1&0x55555555; x=(x&0x33333333)+(x>>2&0x33333333); return ((x+(x>>4))&0x0f0f0f0f)*0x01010101>>24; };
+const bitIdx = b => 31 - Math.clz32(b);
+
+function randSolution(N){
+  const p=new Array(N).fill(-1); let used=0;
+  (function bt(r){
+    if(r===N) return true;
+    for(const c of shuffle([...Array(N).keys()])){
+      if(used>>c&1) continue;
+      if(r>0 && Math.abs(p[r-1]-c)<=1) continue;
+      p[r]=c; used|=1<<c;
+      if(bt(r+1)) return true;
+      used&=~(1<<c); p[r]=-1;
     }
     return false;
   })(0);
   return p;
 }
 
-function growRegions(N, sol) {
-  const reg = Array.from({ length: N }, () => new Array(N).fill(-1));
-  const size = new Array(N).fill(1);
-  sol.forEach((c, r) => reg[r][c] = r);
-  let remaining = N * N - N;
-  while (remaining > 0) {
-    const frontier = [];
-    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (reg[r][c] === -1) {
-      const neigh = new Set();
-      for (const [dr, dc] of [[1,0],[-1,0],[0,1],[0,-1]]) {
-        const nr = r + dr, nc = c + dc;
-        if (nr >= 0 && nr < N && nc >= 0 && nc < N && reg[nr][nc] !== -1) neigh.add(reg[nr][nc]);
+function growRegions(N, sol){
+  const reg=Array.from({length:N},()=>new Array(N).fill(-1));
+  const size=new Array(N).fill(1);
+  sol.forEach((c,r)=>reg[r][c]=r);
+  let remaining=N*N-N;
+  while(remaining>0){
+    const frontier=[];
+    for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(reg[r][c]===-1){
+      const neigh=new Set();
+      for(const[dr,dc]of[[1,0],[-1,0],[0,1],[0,-1]]){
+        const nr=r+dr,nc=c+dc;
+        if(nr>=0&&nr<N&&nc>=0&&nc<N&&reg[nr][nc]!==-1)neigh.add(reg[nr][nc]);
       }
-      if (neigh.size) frontier.push([r, c, [...neigh]]);
+      if(neigh.size)frontier.push([r,c,[...neigh]]);
     }
-    const [r, c, neigh] = frontier[Math.floor(Math.random() * frontier.length)];
-    neigh.sort((a, b) => size[a] - size[b]);
-    const g = neigh[Math.floor(Math.random() * Math.min(neigh.length, 2))];
-    reg[r][c] = g; size[g]++; remaining--;
+    const[r,c,neigh]=frontier[Math.floor(Math.random()*frontier.length)];
+    neigh.sort((a,b)=>size[a]-size[b]);
+    const g=neigh[Math.floor(Math.random()*Math.min(neigh.length,2))];
+    reg[r][c]=g;size[g]++;remaining--;
   }
   return reg;
 }
 
-function findSolutions(N, reg, limit = 2) {
-  const sols = [], p = new Array(N).fill(-1);
-  const usedCol = new Set(), usedReg = new Set();
-  (function bt(r) {
-    if (sols.length >= limit) return;
-    if (r === N) { sols.push([...p]); return; }
-    for (let c = 0; c < N; c++) {
-      if (usedCol.has(c) || usedReg.has(reg[r][c]) || (r > 0 && Math.abs(p[r - 1] - c) <= 1)) continue;
-      p[r] = c; usedCol.add(c); usedReg.add(reg[r][c]);
-      bt(r + 1);
-      usedCol.delete(c); usedReg.delete(reg[r][c]); p[r] = -1;
+// Solver capped at maxTier. Returns {placed, candTotal, tierUsed, solved}
+function solveCapped(N, reg, maxTier){
+  const full=(1<<N)-1;
+  const cand=new Array(N).fill(full);
+  const queen=new Array(N).fill(-1), queenCol=new Array(N).fill(-1), queenReg=new Array(N).fill(-1);
+  const regionCells=Array.from({length:N},()=>[]);
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++)regionCells[reg[r][c]].push(r*N+c);
+  let placed=0, tierUsed=1;
+  const stats={tier2Apps:0,tier3Apps:0,tier3k3Apps:0,stalls:0,elims:0,hardRounds:0,initialPlaced:-1};
+  function place(r,c){
+    queen[r]=c;queenCol[c]=r;queenReg[reg[r][c]]=r;placed++;
+    const cb=1<<c, adj=cb|(cb<<1)|(cb>>1);
+    for(let rr=0;rr<N;rr++){
+      cand[rr]&=~cb;
+      if(Math.abs(rr-r)<=1)cand[rr]&=~adj;
     }
-  })(0);
-  return sols;
+    for(const cell of regionCells[reg[r][c]]) cand[(cell/N)|0]&=~(1<<(cell%N));
+    cand[r]=cb;
+  }
+  function tier1(){
+    let progress=false;
+    for(let r=0;r<N;r++)if(queen[r]===-1&&popcnt(cand[r])===1){place(r,bitIdx(cand[r]));progress=true;}
+    for(let c=0;c<N;c++)if(queenCol[c]===-1){
+      let cnt=0,last=-1;
+      for(let r=0;r<N;r++)if(queen[r]===-1&&(cand[r]>>c&1)){cnt++;last=r;}
+      if(cnt===1){place(last,c);progress=true;}
+    }
+    for(let g=0;g<N;g++)if(queenReg[g]===-1){
+      let cnt=0,last=-1;
+      for(const cell of regionCells[g]){const r=(cell/N)|0,c=cell%N;
+        if(queen[r]===-1&&(cand[r]>>c&1)){cnt++;last=cell;if(cnt>1)break;}}
+      if(cnt===1){place((last/N)|0,last%N);progress=true;}
+    }
+    return progress;
+  }
+  function regionCand(g){ // returns [rowsMask, colsMask, count]
+    let rows=0,cols=0,cnt=0;
+    for(const cell of regionCells[g]){const r=(cell/N)|0,c=cell%N;
+      if(queen[r]===-1&&(cand[r]>>c&1)){rows|=1<<r;cols|=1<<c;cnt++;}}
+    return[rows,cols,cnt];
+  }
+  function tier2(){
+    let progress=false;
+    for(let g=0;g<N;g++)if(queenReg[g]===-1){
+      const[rows,cols]=regionCand(g);
+      if(popcnt(rows)===1){const r=bitIdx(rows);
+        let m=cand[r];while(m){const b=m&-m,c=bitIdx(b);m^=b;
+          if(reg[r][c]!==g){cand[r]&=~b;progress=true;stats.tier2Apps++;stats.elims++;}}}
+      if(popcnt(cols)===1){const c=bitIdx(cols);
+        for(let r=0;r<N;r++)if(queen[r]===-1&&reg[r][c]!==g&&(cand[r]>>c&1)){cand[r]&=~(1<<c);progress=true;stats.tier2Apps++;stats.elims++;}}
+    }
+    for(let r=0;r<N;r++)if(queen[r]===-1){
+      let regs=0,m=cand[r];
+      while(m){const b=m&-m;regs|=1<<reg[r][bitIdx(b)];m^=b;}
+      if(popcnt(regs)===1){const g=bitIdx(regs);
+        for(const cell of regionCells[g]){const rr=(cell/N)|0,c=cell%N;
+          if(rr!==r&&queen[rr]===-1&&(cand[rr]>>c&1)){cand[rr]&=~(1<<c);progress=true;stats.tier2Apps++;stats.elims++;}}}
+    }
+    for(let c=0;c<N;c++)if(queenCol[c]===-1){
+      let regs=0;
+      for(let r=0;r<N;r++)if(queen[r]===-1&&(cand[r]>>c&1))regs|=1<<reg[r][c];
+      if(popcnt(regs)===1){const g=bitIdx(regs);
+        for(const cell of regionCells[g]){const r=(cell/N)|0,cc=cell%N;
+          if(cc!==c&&queen[r]===-1&&(cand[r]>>cc&1)){cand[r]&=~(1<<cc);progress=true;stats.tier2Apps++;stats.elims++;}}}
+    }
+    return progress;
+  }
+  function combos(arr,k){
+    if(k===1)return arr.map(x=>[x]);
+    const out=[];
+    for(let i=0;i<=arr.length-k;i++)for(const rest of combos(arr.slice(i+1),k-1))out.push([arr[i],...rest]);
+    return out;
+  }
+  function tier3(){
+    let progress=false;
+    const openRegs=[],openRows=[];
+    for(let g=0;g<N;g++)if(queenReg[g]===-1)openRegs.push(g);
+    for(let r=0;r<N;r++)if(queen[r]===-1)openRows.push(r);
+    const rc={}; for(const g of openRegs)rc[g]=regionCand(g);
+    for(const k of[2,3]){
+      for(const sub of combos(openRegs,k)){
+        let rows=0,cols=0,subMask=0;
+        for(const g of sub){rows|=rc[g][0];cols|=rc[g][1];subMask|=1<<g;}
+        if(popcnt(rows)===k){
+          let m=rows;while(m){const b=m&-m,r=bitIdx(b);m^=b;
+            if(queen[r]!==-1)continue;
+            let mm=cand[r];while(mm){const bb=mm&-mm,c=bitIdx(bb);mm^=bb;
+              if(!(subMask>>reg[r][c]&1)){cand[r]&=~bb;progress=true;stats.tier3Apps++;stats.elims++;}}}}
+        if(popcnt(cols)===k){
+          for(let r=0;r<N;r++)if(queen[r]===-1){
+            let mm=cand[r]&cols;while(mm){const bb=mm&-mm,c=bitIdx(bb);mm^=bb;
+              if(!(subMask>>reg[r][c]&1)){cand[r]&=~bb;progress=true;stats.tier3Apps++;stats.elims++;}}}}
+      }
+      for(const sub of combos(openRows,k)){
+        let regs=0,cols=0,subMask=0;
+        for(const r of sub){subMask|=1<<r;cols|=cand[r];
+          let m=cand[r];while(m){const b=m&-m;regs|=1<<reg[r][bitIdx(b)];m^=b;}}
+        if(popcnt(regs)===k){
+          for(let r=0;r<N;r++)if(queen[r]===-1&&!(subMask>>r&1)){
+            let m=cand[r];while(m){const b=m&-m,c=bitIdx(b);m^=b;
+              if(regs>>reg[r][c]&1){cand[r]&=~b;progress=true;stats.tier3Apps++;stats.elims++;}}}}
+        if(popcnt(cols)===k){
+          for(let r=0;r<N;r++)if(queen[r]===-1&&!(subMask>>r&1)){
+            const before=cand[r];cand[r]&=~cols;if(cand[r]!==before)progress=true;stats.tier3Apps++;stats.elims++;}}
+      }
+    }
+    return progress;
+  }
+  let guard=0;
+  while(guard++<500){
+    if(placed===N)break;
+    if(tier1())continue;
+    if(stats.initialPlaced===-1)stats.initialPlaced=placed;
+    if(placed===N)break;
+    stats.stalls++;
+    if(maxTier<2)break;
+    if(tier2()){tierUsed=Math.max(tierUsed,2);stats.hardRounds++;continue;}
+    if(maxTier<3)break;
+    if(tier3()){tierUsed=3;stats.hardRounds++;continue;}
+    break;
+  }
+  let candTotal=0;
+  for(let r=0;r<N;r++)if(queen[r]===-1)candTotal+=popcnt(cand[r]);
+  if(stats.initialPlaced===-1)stats.initialPlaced=placed;
+  return{placed,candTotal,tierUsed,solved:placed===N,queen,stats};
 }
 
-function connected(N, reg, g, exclude) {
-  let start = null, total = 0;
-  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++)
-    if (reg[r][c] === g && !(exclude && r === exclude[0] && c === exclude[1])) { total++; if (!start) start = [r, c]; }
-  if (total === 0) return false;
-  const seen = new Set([start.join(',')]), stack = [start];
-  while (stack.length) {
-    const [r, c] = stack.pop();
-    for (const [dr, dc] of [[1,0],[-1,0],[0,1],[0,-1]]) {
-      const nr = r + dr, nc = c + dc;
-      if (nr < 0 || nr >= N || nc < 0 || nc >= N || reg[nr][nc] !== g) continue;
-      if (exclude && nr === exclude[0] && nc === exclude[1]) continue;
-      const k = nr + ',' + nc;
-      if (!seen.has(k)) { seen.add(k); stack.push([nr, nc]); }
+function classify(N,reg){
+  const s=solveCapped(N,reg,3);
+  return s.solved?s.tierUsed:0;
+}
+
+function connectedAfterRemove(N,reg,g,er,ec,size){
+  if(size<=1)return false;
+  let start=null;
+  outer:for(let r=0;r<N;r++)for(let c=0;c<N;c++)
+    if(reg[r][c]===g&&!(r===er&&c===ec)){start=[r,c];break outer;}
+  const seen=new Set([start[0]*N+start[1]]),stack=[start];
+  while(stack.length){
+    const[r,c]=stack.pop();
+    for(const[dr,dc]of[[1,0],[-1,0],[0,1],[0,-1]]){
+      const nr=r+dr,nc=c+dc;
+      if(nr<0||nr>=N||nc<0||nc>=N||reg[nr][nc]!==g)continue;
+      if(nr===er&&nc===ec)continue;
+      const k=nr*N+nc;
+      if(!seen.has(k)){seen.add(k);stack.push([nr,nc]);}
     }
   }
-  return seen.size === total;
+  return seen.size===size-1;
 }
 
-function repairToUnique(N, reg, sol, maxIter = 400) {
-  for (let iter = 0; iter < maxIter; iter++) {
-    const sols = findSolutions(N, reg, 2);
-    if (sols.length === 1) return true;
-    const alt = sols.find(s => s.some((c, r) => c !== sol[r]));
-    if (!alt) return true;
-    const moves = [];
-    for (let r = 0; r < N; r++) {
-      if (alt[r] === sol[r]) continue;
-      const c = alt[r], g = reg[r][c];
-      const targets = new Set();
-      for (let r2 = 0; r2 < N; r2++) if (r2 !== r) targets.add(reg[r2][alt[r2]]);
-      for (const h of targets) {
-        if (h === g) continue;
-        let adj = false;
-        for (const [dr, dc] of [[1,0],[-1,0],[0,1],[0,-1]]) {
-          const nr = r + dr, nc = c + dc;
-          if (nr >= 0 && nr < N && nc >= 0 && nc < N && reg[nr][nc] === h) adj = true;
+// レベル定義: 1=やさしい 2=ふつう 3=むずかしい 4=ウルトラ級
+function levelSpec(N, level){
+  if(level===1) return {cap:1, ok:s=>s.tierUsed===1};
+  if(level===2) return {cap:2, ok:s=>s.tierUsed===2 && s.stats.stalls>=2};
+  if(level===3) return {cap:3, ok:s=>s.tierUsed===3 && s.stats.stalls>=(N<=7?2:3)
+    && s.stats.tier3Apps>=25 && s.stats.initialPlaced<=Math.ceil(N*0.35)};
+  return {cap:3, ok:s=>s.tierUsed===3 && s.stats.stalls>=(N<=7?3:4)
+    && s.stats.tier3Apps>=(N<=7?30:100) && s.stats.initialPlaced<=Math.max(1,Math.floor(N*0.2))};
+}
+function difficultyScore(N, level, s){
+  const st=s.stats;
+  let bonus=st.stalls*120 + Math.min(st.tier3Apps,150)*1.5 + Math.min(st.tier2Apps,80)*0.5;
+  if(level>=3) bonus+=Math.max(0, N*0.4-st.initialPlaced)*40;
+  return Math.min(bonus,1500);
+}
+
+// 山登り生成器（ジェネレータ版: 一定ステップごとに yield して非同期分割できる）
+function* generatePuzzleGen(N, level, opts={}){
+  const spec=levelSpec(N,level);
+  const maxStepsPerRestart = opts.maxSteps ?? 4000;
+  const maxTotalSteps = opts.maxTotalSteps ?? 90000;
+  let restarts=0,totalSteps=0,best=null,bestScore=-Infinity;
+  while(true){
+    restarts++;
+    const sol=randSolution(N);
+    const reg=growRegions(N,sol);
+    const size=new Array(N).fill(0);
+    for(let r=0;r<N;r++)for(let c=0;c<N;c++)size[reg[r][c]]++;
+    const scoreOf=s=>s.placed*10000 - s.candTotal*10 + difficultyScore(N,level,s);
+    let cur=solveCapped(N,reg,spec.cap);
+    let curScore=scoreOf(cur);
+    let sinceImprove=0;
+    for(let step=0;step<maxStepsPerRestart;step++){
+      totalSteps++;
+      if(totalSteps%150===0) yield;
+      if(cur.solved){
+        if(spec.ok(cur)) return{regions:reg,solution:sol,steps:totalSteps,restarts,stats:cur.stats,tierUsed:cur.tierUsed};
+        // 解けるが手応え不足: 最良候補を記録し、少し崩して再び登る
+        if(cur.tierUsed===(level===1?1:level===2?2:3)){
+          const ds=difficultyScore(N,level,cur);
+          if(ds>bestScore){bestScore=ds;best={regions:reg.map(r=>[...r]),solution:[...sol],stats:cur.stats,tierUsed:cur.tierUsed};}
         }
-        if (!adj || !connected(N, reg, g, [r, c])) continue;
-        moves.push([r, c, h]);
+        if(totalSteps>=maxTotalSteps && best)
+          return{regions:best.regions,solution:best.solution,steps:totalSteps,restarts,stats:best.stats,tierUsed:best.tierUsed,fallback:true};
+        for(let i=0;i<3;i++) mutate(N,reg,sol,size,true);
+        cur=solveCapped(N,reg,spec.cap);curScore=scoreOf(cur);sinceImprove=0;
+        continue;
       }
-    }
-    if (!moves.length) return false;
-    const [r, c, h] = moves[Math.floor(Math.random() * moves.length)];
-    reg[r][c] = h;
-  }
-  return false;
-}
-
-// Logic solver with tier limit.
-// tier1: singles only (row/col/region candidate==1) + placement elimination
-// tier2: + confinement (region confined to 1 row/col; row/col confined to 1 region)
-// tier3: + subsets (2-3 regions/rows)
-// Returns true if fully solved within tier limit.
-function logicSolve(N, reg, maxTier) {
-  let cand = Array.from({ length: N }, () => new Set([...Array(N).keys()]));
-  const queen = new Array(N).fill(-1), queenCol = new Array(N).fill(-1), queenReg = new Array(N).fill(-1);
-  const elim = (r, c) => cand[r].delete(c);
-  function place(r, c) {
-    queen[r] = c; queenCol[c] = r; queenReg[reg[r][c]] = r;
-    for (let rr = 0; rr < N; rr++) for (let cc = 0; cc < N; cc++) {
-      if (rr === r && cc === c) continue;
-      if (rr === r || cc === c || reg[rr][cc] === reg[r][c] || (Math.abs(rr - r) <= 1 && Math.abs(cc - c) <= 1)) elim(rr, cc);
-    }
-    cand[r] = new Set([c]);
-  }
-  const cellsOfRegion = g => {
-    const a = [];
-    for (let r = 0; r < N; r++) if (queen[r] === -1) for (const c of cand[r]) if (reg[r][c] === g) a.push([r, c]);
-    return a;
-  };
-  const combos = (arr, k) => k === 1 ? arr.map(x => [x]) : arr.flatMap((x, i) => combos(arr.slice(i + 1), k - 1).map(y => [x, ...y]));
-  let progress = true, guard = 0;
-  while (progress && guard++ < 300) {
-    progress = false;
-    for (let r = 0; r < N; r++) if (queen[r] === -1) {
-      if (cand[r].size === 0) return false;
-      if (cand[r].size === 1) { place(r, [...cand[r]][0]); progress = true; }
-    }
-    for (let c = 0; c < N; c++) if (queenCol[c] === -1) {
-      const rows = [];
-      for (let r = 0; r < N; r++) if (queen[r] === -1 && cand[r].has(c)) rows.push(r);
-      if (!rows.length) return false;
-      if (rows.length === 1) { place(rows[0], c); progress = true; }
-    }
-    for (let g = 0; g < N; g++) if (queenReg[g] === -1) {
-      const cells = cellsOfRegion(g);
-      if (!cells.length) return false;
-      if (cells.length === 1) { place(cells[0][0], cells[0][1]); progress = true; }
-    }
-    if (queen.every(q => q !== -1)) return true;
-    if (maxTier < 2) continue;
-    for (let g = 0; g < N; g++) if (queenReg[g] === -1) {
-      const cells = cellsOfRegion(g);
-      const rows = new Set(cells.map(x => x[0])), cols = new Set(cells.map(x => x[1]));
-      if (rows.size === 1) { const r = [...rows][0]; for (const c of [...cand[r]]) if (reg[r][c] !== g && elim(r, c)) progress = true; }
-      if (cols.size === 1) { const c = [...cols][0]; for (let r = 0; r < N; r++) if (queen[r] === -1 && reg[r][c] !== g && elim(r, c)) progress = true; }
-    }
-    for (let r = 0; r < N; r++) if (queen[r] === -1) {
-      const regs = new Set([...cand[r]].map(c => reg[r][c]));
-      if (regs.size === 1) {
-        const g = [...regs][0];
-        for (let rr = 0; rr < N; rr++) if (rr !== r && queen[rr] === -1)
-          for (const c of [...cand[rr]]) if (reg[rr][c] === g && elim(rr, c)) progress = true;
+      const undo=mutate(N,reg,sol,size,false);
+      if(!undo){sinceImprove++;continue;}
+      const s=solveCapped(N,reg,spec.cap);
+      const sc=scoreOf(s);
+      const temp=Math.max(0, 60*(1-step/maxStepsPerRestart));
+      if(sc>=curScore || Math.random()<Math.exp((sc-curScore)/Math.max(temp,1))){
+        if(sc>curScore)sinceImprove=0;else sinceImprove++;
+        cur=s;curScore=sc;
+      }else{
+        undo();sinceImprove++;
       }
+      if(sinceImprove>900)break;
     }
-    for (let c = 0; c < N; c++) if (queenCol[c] === -1) {
-      const rows = [];
-      for (let r = 0; r < N; r++) if (queen[r] === -1 && cand[r].has(c)) rows.push(r);
-      const regs = new Set(rows.map(r => reg[r][c]));
-      if (regs.size === 1) {
-        const g = [...regs][0];
-        for (let r = 0; r < N; r++) if (queen[r] === -1)
-          for (const cc of [...cand[r]]) if (cc !== c && reg[r][cc] === g && elim(r, cc)) progress = true;
-      }
-    }
-    if (queen.every(q => q !== -1)) return true;
-    if (maxTier < 3) continue;
-    const openRegs = [...Array(N).keys()].filter(g => queenReg[g] === -1);
-    const openRows = [...Array(N).keys()].filter(r => queen[r] === -1);
-    for (const k of [2, 3]) {
-      for (const subset of combos(openRegs, k)) {
-        const cells = subset.flatMap(g => cellsOfRegion(g));
-        const rows = new Set(cells.map(x => x[0])), cols = new Set(cells.map(x => x[1]));
-        if (rows.size === k)
-          for (const r of rows) for (const c of [...cand[r]]) if (!subset.includes(reg[r][c]) && elim(r, c)) progress = true;
-        if (cols.size === k)
-          for (let r = 0; r < N; r++) if (queen[r] === -1)
-            for (const c of [...cand[r]]) if (cols.has(c) && !subset.includes(reg[r][c]) && elim(r, c)) progress = true;
-      }
-      for (const subset of combos(openRows, k)) {
-        const regs = new Set(), cols = new Set();
-        subset.forEach(r => [...cand[r]].forEach(c => { regs.add(reg[r][c]); cols.add(c); }));
-        if (regs.size === k)
-          for (let r = 0; r < N; r++) if (queen[r] === -1 && !subset.includes(r))
-            for (const c of [...cand[r]]) if (regs.has(reg[r][c]) && elim(r, c)) progress = true;
-        if (cols.size === k)
-          for (let r = 0; r < N; r++) if (queen[r] === -1 && !subset.includes(r))
-            for (const c of [...cand[r]]) if (cols.has(c) && elim(r, c)) progress = true;
-      }
-    }
-    if (queen.every(q => q !== -1)) return true;
-  }
-  return queen.every(q => q !== -1);
-}
-
-// difficulty: 1=easy(tier1), 2=normal(tier2), 3=hard(tier3), 0=not logic-solvable
-function classify(N, reg) {
-  if (logicSolve(N, reg, 1)) return 1;
-  if (logicSolve(N, reg, 2)) return 2;
-  if (logicSolve(N, reg, 3)) return 3;
-  return 0;
-}
-
-function generatePuzzle(N, level) {
-  while (true) {
-    const sol = randSolution(N);
-    const reg = growRegions(N, sol);
-    if (!repairToUnique(N, reg, sol)) continue;
-    if (classify(N, reg) !== level) continue;
-    return { regions: reg, solution: sol };
+    if(totalSteps>=maxTotalSteps && best)
+      return{regions:best.regions,solution:best.solution,steps:totalSteps,restarts,stats:best.stats,tierUsed:best.tierUsed,fallback:true};
   }
 }
-
-module.exports = { shuffle, randSolution, growRegions, findSolutions, connected, repairToUnique, logicSolve, classify, generatePuzzle };
-function repairToUnique(N, reg, sol, maxIter = 50) {
-  for (let iter = 0; iter < maxIter; iter++) {
-    const sols = findSolutions(N, reg, 2);
-    if (sols.length === 1) return true;
-    const alt = sols.find(s => s.some((c, r) => c !== sol[r]));
-    if (!alt) return true;
-    const moves = [];
-    for (let r = 0; r < N; r++) {
-      if (alt[r] === sol[r]) continue;
-      const c = alt[r], g = reg[r][c];
-      const targets = new Set();
-      for (let r2 = 0; r2 < N; r2++) if (r2 !== r) targets.add(reg[r2][alt[r2]]);
-      for (const h of targets) {
-        if (h === g) continue;
-        let adj = false;
-        for (const [dr, dc] of [[1,0],[-1,0],[0,1],[0,-1]]) {
-          const nr = r + dr, nc = c + dc;
-          if (nr >= 0 && nr < N && nc >= 0 && nc < N && reg[nr][nc] === h) adj = true;
-        }
-        if (!adj || !connected(N, reg, g, [r, c])) continue;
-        moves.push([r, c, h]);
-      }
+function mutate(N,reg,sol,size,force){
+  for(let tries=0;tries<40;tries++){
+    const r=Math.floor(Math.random()*N),c=Math.floor(Math.random()*N);
+    if(sol[r]===c)continue;
+    const g=reg[r][c];
+    if(size[g]<=1)continue;
+    const targets=new Set();
+    for(const[dr,dc]of[[1,0],[-1,0],[0,1],[0,-1]]){
+      const nr=r+dr,nc=c+dc;
+      if(nr>=0&&nr<N&&nc>=0&&nc<N&&reg[nr][nc]!==g)targets.add(reg[nr][nc]);
     }
-    if (!moves.length) return false;
-    const [r, c, h] = moves[Math.floor(Math.random() * moves.length)];
-    reg[r][c] = h;
+    if(!targets.size)continue;
+    if(!connectedAfterRemove(N,reg,g,r,c,size[g]))continue;
+    const h=[...targets][Math.floor(Math.random()*targets.size)];
+    reg[r][c]=h;size[g]--;size[h]++;
+    return()=>{reg[r][c]=g;size[g]++;size[h]--;};
   }
-  return false;
+  return null;
 }
 
-// Returns difficulty tier actually required: 1,2,3 or 0 if not logic-solvable.
-// Each round: apply tier1 rules; only if no progress, tier2; only if still none, tier3.
-function classify(N, reg) {
-  let cand = Array.from({ length: N }, () => new Set([...Array(N).keys()]));
-  const queen = new Array(N).fill(-1), queenCol = new Array(N).fill(-1), queenReg = new Array(N).fill(-1);
-  const elim = (r, c) => cand[r].delete(c);
-  let tierUsed = 1;
-  function place(r, c) {
-    queen[r] = c; queenCol[c] = r; queenReg[reg[r][c]] = r;
-    for (let rr = 0; rr < N; rr++) for (let cc = 0; cc < N; cc++) {
-      if (rr === r && cc === c) continue;
-      if (rr === r || cc === c || reg[rr][cc] === reg[r][c] || (Math.abs(rr - r) <= 1 && Math.abs(cc - c) <= 1)) elim(rr, cc);
-    }
-    cand[r] = new Set([c]);
-  }
-  const cellsOfRegion = g => {
-    const a = [];
-    for (let r = 0; r < N; r++) if (queen[r] === -1) for (const c of cand[r]) if (reg[r][c] === g) a.push([r, c]);
-    return a;
-  };
-  const combos = (arr, k) => k === 1 ? arr.map(x => [x]) : arr.flatMap((x, i) => combos(arr.slice(i + 1), k - 1).map(y => [x, ...y]));
-
-  function tier1() {
-    let progress = false;
-    for (let r = 0; r < N; r++) if (queen[r] === -1) {
-      if (cand[r].size === 0) return -1;
-      if (cand[r].size === 1) { place(r, [...cand[r]][0]); progress = true; }
-    }
-    for (let c = 0; c < N; c++) if (queenCol[c] === -1) {
-      const rows = [];
-      for (let r = 0; r < N; r++) if (queen[r] === -1 && cand[r].has(c)) rows.push(r);
-      if (!rows.length) return -1;
-      if (rows.length === 1) { place(rows[0], c); progress = true; }
-    }
-    for (let g = 0; g < N; g++) if (queenReg[g] === -1) {
-      const cells = cellsOfRegion(g);
-      if (!cells.length) return -1;
-      if (cells.length === 1) { place(cells[0][0], cells[0][1]); progress = true; }
-    }
-    return progress;
-  }
-  function tier2() {
-    let progress = false;
-    for (let g = 0; g < N; g++) if (queenReg[g] === -1) {
-      const cells = cellsOfRegion(g);
-      const rows = new Set(cells.map(x => x[0])), cols = new Set(cells.map(x => x[1]));
-      if (rows.size === 1) { const r = [...rows][0]; for (const c of [...cand[r]]) if (reg[r][c] !== g && elim(r, c)) progress = true; }
-      if (cols.size === 1) { const c = [...cols][0]; for (let r = 0; r < N; r++) if (queen[r] === -1 && reg[r][c] !== g && elim(r, c)) progress = true; }
-    }
-    for (let r = 0; r < N; r++) if (queen[r] === -1) {
-      const regs = new Set([...cand[r]].map(c => reg[r][c]));
-      if (regs.size === 1) {
-        const g = [...regs][0];
-        for (let rr = 0; rr < N; rr++) if (rr !== r && queen[rr] === -1)
-          for (const c of [...cand[rr]]) if (reg[rr][c] === g && elim(rr, c)) progress = true;
-      }
-    }
-    for (let c = 0; c < N; c++) if (queenCol[c] === -1) {
-      const rows = [];
-      for (let r = 0; r < N; r++) if (queen[r] === -1 && cand[r].has(c)) rows.push(r);
-      const regs = new Set(rows.map(r => reg[r][c]));
-      if (regs.size === 1) {
-        const g = [...regs][0];
-        for (let r = 0; r < N; r++) if (queen[r] === -1)
-          for (const cc of [...cand[r]]) if (cc !== c && reg[r][cc] === g && elim(r, cc)) progress = true;
-      }
-    }
-    return progress;
-  }
-  function tier3() {
-    let progress = false;
-    const openRegs = [...Array(N).keys()].filter(g => queenReg[g] === -1);
-    const openRows = [...Array(N).keys()].filter(r => queen[r] === -1);
-    for (const k of [2, 3]) {
-      for (const subset of combos(openRegs, k)) {
-        const cells = subset.flatMap(g => cellsOfRegion(g));
-        const rows = new Set(cells.map(x => x[0])), cols = new Set(cells.map(x => x[1]));
-        if (rows.size === k)
-          for (const r of rows) for (const c of [...cand[r]]) if (!subset.includes(reg[r][c]) && elim(r, c)) progress = true;
-        if (cols.size === k)
-          for (let r = 0; r < N; r++) if (queen[r] === -1)
-            for (const c of [...cand[r]]) if (cols.has(c) && !subset.includes(reg[r][c]) && elim(r, c)) progress = true;
-      }
-      for (const subset of combos(openRows, k)) {
-        const regs = new Set(), cols = new Set();
-        subset.forEach(r => [...cand[r]].forEach(c => { regs.add(reg[r][c]); cols.add(c); }));
-        if (regs.size === k)
-          for (let r = 0; r < N; r++) if (queen[r] === -1 && !subset.includes(r))
-            for (const c of [...cand[r]]) if (regs.has(reg[r][c]) && elim(r, c)) progress = true;
-        if (cols.size === k)
-          for (let r = 0; r < N; r++) if (queen[r] === -1 && !subset.includes(r))
-            for (const c of [...cand[r]]) if (cols.has(c) && elim(r, c)) progress = true;
-      }
-    }
-    return progress;
-  }
-
-  let guard = 0;
-  while (guard++ < 500) {
-    if (queen.every(q => q !== -1)) return tierUsed;
-    let p = tier1();
-    if (p === -1) return 0;
-    if (p) continue;
-    p = tier2();
-    if (p) { tierUsed = Math.max(tierUsed, 2); continue; }
-    p = tier3();
-    if (p) { tierUsed = 3; continue; }
-    return 0;
-  }
-  return queen.every(q => q !== -1) ? tierUsed : 0;
+function generatePuzzle(N, level, opts){
+  const it=generatePuzzleGen(N,level,opts);
+  let r; do{ r=it.next(); }while(!r.done);
+  return r.value;
 }
-
-function generatePuzzle(N, level) {
-  while (true) {
-    const sol = randSolution(N);
-    const reg = growRegions(N, sol);
-    if (!repairToUnique(N, reg, sol)) continue;
-    if (classify(N, reg) !== level) continue;
-    return { regions: reg, solution: sol };
-  }
-}
-
-
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { shuffle, randSolution, growRegions, findSolutions, connected, repairToUnique, classify, generatePuzzle };
+  module.exports = { shuffle, randSolution, growRegions, solveCapped, classify, generatePuzzle, generatePuzzleGen, levelSpec };
 }
-
 </script>
 <script>
 // ===== UI =====
-// エリア色（淡い背景）と宝石色（濃い色）のペア
+// タイル色（鮮やかなベタ色）と宝石色（濃い同系色）のペア
 const PALETTE = [
-  { bg: '#f8c9d4', gem: '#d81b60' }, // ルビー
-  { bg: '#bfd9f8', gem: '#1565c0' }, // サファイア
-  { bg: '#b9e8cb', gem: '#00897b' }, // エメラルド
-  { bg: '#e0ccf7', gem: '#7b1fa2' }, // アメジスト
-  { bg: '#fde6b0', gem: '#ef8f00' }, // トパーズ
-  { bg: '#b8ecec', gem: '#0097a7' }, // アクアマリン
-  { bg: '#f6c3ac', gem: '#c62828' }, // ガーネット
-  { bg: '#e2f2b8', gem: '#689f38' }, // ペリドット
-  { bg: '#f7d7ee', gem: '#ad4fa0' }, // オパール
+  { bg: '#f87171', gem: '#991b1b' }, // ルビー
+  { bg: '#fb923c', gem: '#9a3412' }, // トパーズ
+  { bg: '#facc15', gem: '#854d0e' }, // シトリン
+  { bg: '#a3e635', gem: '#3f6212' }, // ペリドット
+  { bg: '#4ade80', gem: '#166534' }, // エメラルド
+  { bg: '#2dd4bf', gem: '#115e59' }, // アクアマリン
+  { bg: '#38bdf8', gem: '#075985' }, // サファイア
+  { bg: '#818cf8', gem: '#3730a3' }, // アイオライト
+  { bg: '#c084fc', gem: '#6b21a8' }, // アメジスト
+  { bg: '#f472b6', gem: '#9d174d' }, // ピンクサファイア
+  { bg: '#e7e5e4', gem: '#57534e' }, // オパール
+  { bg: '#94a3b8', gem: '#334155' }, // ムーンストーン
 ];
 let N = 8, level = 2;
 try {
   const saved = JSON.parse(localStorage.getItem('hoseki-puzzle-settings') || '{}');
-  if ([6, 7, 8, 9].includes(saved.size)) N = saved.size;
-  if ([1, 2, 3].includes(saved.level)) level = saved.level;
+  if ([6, 7, 8, 9, 10, 11, 12].includes(saved.size)) N = saved.size;
+  if ([1, 2, 3, 4].includes(saved.level)) level = saved.level;
   if (typeof saved.autox === 'boolean') document.getElementById('autox').checked = saved.autox;
 } catch (e) { /* localStorage不可でも遊べる */ }
 
@@ -656,17 +614,12 @@ function settingsKey() { return N + 'x' + level; }
 
 // 生成は時間分割して非同期に行い、UIを固まらせない
 function generateAsync(size, lv, onDone) {
-  const deadline = () => performance.now() + 14;
+  const it = generatePuzzleGen(size, lv);
   (function step() {
-    const until = deadline();
-    while (performance.now() < until) {
-      const sol = randSolution(size);
-      const reg = growRegions(size, sol);
-      if (!repairToUnique(size, reg, sol)) continue;
-      if (classify(size, reg) !== lv) continue;
-      onDone({ regions: reg, solution: sol });
-      return;
-    }
+    const until = performance.now() + 14;
+    let r;
+    do { r = it.next(); } while (!r.done && performance.now() < until);
+    if (r.done) { onDone(r.value); return; }
     setTimeout(step, 0);
   })();
 }
@@ -756,13 +709,7 @@ function render() {
     const cell = document.createElement('div');
     const g = regions[r][c];
     cell.className = 'cell' + (bad.has(r + ',' + c) ? ' bad' : '');
-    cell.style.background =
-      'radial-gradient(circle at 32% 24%, rgba(255,255,255,.55), rgba(255,255,255,0) 58%), ' + colorOf[g].bg;
-    const bw = d => d ? '3px' : '1px';
-    cell.style.borderTopWidth    = bw(r === 0 || regions[r - 1][c] !== g);
-    cell.style.borderBottomWidth = bw(r === N - 1 || regions[r + 1][c] !== g);
-    cell.style.borderLeftWidth   = bw(c === 0 || regions[r][c - 1] !== g);
-    cell.style.borderRightWidth  = bw(c === N - 1 || regions[r][c + 1] !== g);
+    cell.style.background = colorOf[g].bg;
     let inner = '';
     if (state[r][c] === 2)
       inner = '<span class="inner"><svg class="gem" style="color:' + colorOf[g].gem + '"><use href="#gem"/></svg></span>';
@@ -771,7 +718,6 @@ function render() {
     else if (ax.has(r + ',' + c))
       inner = '<span class="inner"><span class="x auto">✕</span></span>';
     cell.innerHTML = inner;
-    cell.addEventListener('click', () => tap(r, c));
     frag.appendChild(cell);
   }
   boardEl.appendChild(frag);
@@ -782,17 +728,85 @@ function render() {
     celebrate();
   }
 }
-function tap(r, c) {
-  if (cleared || generating || !regions) return;
+function pushHistory() {
   history.push(state.map(row => [...row]));
   if (history.length > 300) history.shift();
+}
+function tapCycle(r, c) {
+  if (cleared || generating || !regions) return;
+  pushHistory();
   const ax = autoXSet(gems());
   if (state[r][c] === 0 && ax.has(r + ',' + c)) state[r][c] = 2; // 自動✕表示中は宝石へ
   else state[r][c] = (state[r][c] + 1) % 3;
   render();
 }
+
+// なぞってまとめて✕付け／消し（pointer events: タッチ・マウス共通）
+// 空マスからなぞる→通過した空マスに✕、✕からなぞる→通過した✕を消す。宝石は上書きしない。
+// 動かさずに離したら従来のタップ切替。undoはドラッグ1回分をまとめて戻す。
+let drag = null; // {id, startR, startC, lastR, lastC, mode, moved, historyPushed}
+function cellFromEvent(e) {
+  const rect = boardEl.getBoundingClientRect();
+  const x = e.clientX - rect.left, y = e.clientY - rect.top;
+  if (x < 0 || y < 0 || x >= rect.width || y >= rect.height) return null;
+  return [Math.min(N - 1, Math.floor(y / rect.height * N)),
+          Math.min(N - 1, Math.floor(x / rect.width * N))];
+}
+function applyPaint(r, c) {
+  if (state[r][c] === 2) return false; // 宝石は上書きしない
+  if (drag.mode === 'paint' && state[r][c] !== 0) return false;
+  if (drag.mode === 'erase' && state[r][c] !== 1) return false;
+  if (!drag.historyPushed) { pushHistory(); drag.historyPushed = true; }
+  state[r][c] = drag.mode === 'paint' ? 1 : 0;
+  return true;
+}
+function paintLine(r0, c0, r1, c1) {
+  // 速いドラッグでもマスを飛ばさないよう線分上を補間する
+  const steps = Math.max(Math.abs(r1 - r0), Math.abs(c1 - c0)) * 2;
+  let changed = false;
+  for (let i = 0; i <= steps; i++) {
+    const r = Math.round(r0 + (r1 - r0) * i / Math.max(steps, 1));
+    const c = Math.round(c0 + (c1 - c0) * i / Math.max(steps, 1));
+    if (applyPaint(r, c)) changed = true;
+  }
+  if (changed) render();
+}
+boardEl.addEventListener('pointerdown', e => {
+  if (cleared || generating || !regions || drag) return;
+  const cell = cellFromEvent(e);
+  if (!cell) return;
+  e.preventDefault();
+  try { boardEl.setPointerCapture(e.pointerId); } catch (err) { /* 無視 */ }
+  drag = { id: e.pointerId, startR: cell[0], startC: cell[1],
+           lastR: cell[0], lastC: cell[1], mode: null, moved: false, historyPushed: false };
+});
+boardEl.addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const cell = cellFromEvent(e);
+  if (!cell) return;
+  const [r, c] = cell;
+  if (r === drag.lastR && c === drag.lastC) return;
+  if (!drag.mode) {
+    const s = state[drag.startR][drag.startC];
+    drag.mode = s === 0 ? 'paint' : s === 1 ? 'erase' : 'none';
+    drag.moved = true;
+    if (drag.mode !== 'none') paintLine(drag.startR, drag.startC, r, c);
+  } else if (drag.mode !== 'none') {
+    paintLine(drag.lastR, drag.lastC, r, c);
+  }
+  drag.lastR = r; drag.lastC = c;
+});
+function endDrag(e) {
+  if (!drag || e.pointerId !== drag.id) return;
+  const wasDrag = drag.moved, sr = drag.startR, sc = drag.startC;
+  drag = null;
+  if (!wasDrag) tapCycle(sr, sc);
+}
+boardEl.addEventListener('pointerup', endDrag);
+boardEl.addEventListener('pointercancel', endDrag);
+boardEl.addEventListener('contextmenu', e => e.preventDefault());
 function celebrate() {
-  const colors = PALETTE.map(p => p.gem);
+  const colors = PALETTE.map(p => p.bg);
   for (let i = 0; i < 42; i++) {
     const s = document.createElement('div');
     s.className = 'sparkle';
@@ -854,6 +868,12 @@ autoxEl.addEventListener('change', () => { saveSettings(); render(); });
 
 syncSegmented();
 newGame();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => { /* オフライン対応なしでも遊べる */ });
+  });
+}
 </script>
 </body>
 </html>
