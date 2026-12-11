@@ -1,33 +1,76 @@
-# 宝石パズル
+# Houseki Puzzle（宝石パズル）
 
-「Queens」にガチハマりしたので、自分用に高レベル版を作りました。
+**A logic puzzle with procedurally generated boards and five difficulty levels.**
 
-各行・各列・各色に宝石を1つずつ置く推理パズルです。宝石同士は隣り合えません（斜めも含みます）。Queensが物足りなくなった人向けに、盤面サイズと難易度を大きく広げています。
+[Play](https://quirune.github.io/houseki-puzzle/) · [日本語](#日本語)
 
-**遊ぶ:** https://quirune.github.io/houseki-puzzle/
+## Overview
 
-## 特徴
+Inspired by an enthusiasm for Queens, Houseki Puzzle expands the board sizes and difficulty options of the familiar placement puzzle.
 
-- 解はちょうど1つだけ。当てずっぽうなしで、推理だけで解ける盤面だけを生成します
-- 盤面サイズは6×6〜12×12
-- レベルは見習い／職人／名匠／伝説／神業の5段階
-- タップで✕の付け外し、ダブルタップで宝石、なぞって✕をまとめて付け外し
-- ヒントは宝石ではなく✕を1つ置きます
-- ライフは3つ。宝石の置き場所を間違えると1つ減り、なくなるとゲームオーバーです
-- PWA対応。ホーム画面に追加すると全画面で遊べ、オフラインでも起動します
+Place exactly one gem in each row, column and colored region. Gems must not touch, even diagonally.
 
-## 生成について
+## Features
 
-解の配置を固定し、色領域の境界を少しずつ動かす山登り法で盤面を作っています。推理ソルバー（基本推論・収まり推論・部分集合推論）で全ての宝石が確定する盤面だけを採用するので、解の一意性と「推理だけで解ける」ことが保証されます。レベルは、序盤に確定できる宝石の数、推理が停滞する回数、部分集合推論の使用量で判定しています。
+- Board sizes from 6×6 to 12×12.
+- Five difficulty levels.
+- Tap to mark or unmark a cell; double-tap to place or remove a gem.
+- Drag to mark multiple cells; optional automatic exclusion marks.
+- Hints that mark an incorrect cell rather than revealing a gem.
+- Three lives, timer, undo and restart.
+- Local settings storage, next-board prefetching and PWA offline support.
 
-## レベル
+## Implementation
 
-- **見習い**: 収まり推論（ある色の候補が1行・1列に収まる）が必要
-- **職人**: 2〜3つ組の部分集合推論が必要
-- **名匠**: 序盤の確定なし。部分集合推論を大量に使う盤面
-- **伝説**: 4つ組の部分集合推論が必須
-- **神業**: 5つ組の部分集合推論が必須
+The generator first constructs a valid solution and grows connected colored regions around it. It then searches for better region boundaries using hill climbing with temperature-based acceptance of some worse candidates.
 
-上のレベルほど生成に時間がかかることがあります（プレイ中に次の盤面を先読みします）。
+A deduction solver evaluates boards using basic elimination, row/column confinement and subset deductions. The generator accepts boards solved by the deduction solver, aiming for a unique solution without guessing. Difficulty is estimated using initial placements, stalls and deduction statistics.
 
-※ 本作は個人制作のファンメイド作品で、「Queens」とは関係ありません。
+| Level | Target difficulty |
+| --- | --- |
+| Apprentice (見習い) | Confinement deductions |
+| Artisan (職人) | Subsets of 2–3 |
+| Master (名匠) | No initial placements; extensive subset deductions |
+| Legend (伝説) | Subsets of 4 |
+| Divine (神業) | Subsets of 5 |
+
+Small boards use adjusted targets. If the search budget is exceeded, the generator can return the best solvable candidate rather than a board meeting every requested difficulty criterion. Generation is split into short asynchronous steps to reduce UI blocking.
+
+## Development
+
+Built with HTML, CSS and JavaScript, with a web app manifest and service worker. No build step or package installation is required. Serve the repository root over HTTP for local development; GitHub Pages hosts the static files.
+
+## Limitations
+
+Higher difficulty boards may take longer to generate. The exact difficulty is not guaranteed when fallback generation is used. Device-specific offline testing is not documented.
+
+---
+
+## 日本語
+
+**Queensにハマったことをきっかけに制作した、高難易度の推理パズル。**
+
+[遊ぶ](https://quirune.github.io/houseki-puzzle/)
+
+### ルール・特徴
+
+各行・各列・各色に宝石を1つずつ配置し、宝石同士は斜めを含めて隣接させません。
+
+- 6×6〜12×12、見習いから神業まで5段階。
+- タップで✕、ダブルタップで宝石、ドラッグで連続マーキング。
+- ヒント、自動✕、ライフ3つ、タイマー、やり直し、Undo。
+- 設定の端末内保存、次の盤面の先読み、PWA対応。
+
+### 生成アルゴリズム
+
+正解配置を固定して色領域を成長させ、領域の連結性を維持しながら境界を変更します。山登り法をベースに、温度に応じて評価の低い候補も受け入れる探索を行います。
+
+基本推論・収まり推論・部分集合推論で全ての宝石が確定する盤面を採用します。序盤の確定数、推理の停滞回数、部分集合推論の使用量などから難易度を評価します。
+
+### 難易度と制限
+
+見習いは収まり推論、職人は2〜3つ組の部分集合推論、名匠は序盤の確定なしで多数の部分集合推論、伝説・神業はそれぞれ4・5つ組の推論を目標とします。ただし、小さい盤面では条件が調整され、探索上限に達した場合は目標難易度を完全に満たさない解ける盤面を返す場合があります。高難易度では生成に時間がかかることがあります。
+
+## License & Attribution
+
+An independent fan-made project, not affiliated with Queens. No open-source license is currently specified.
