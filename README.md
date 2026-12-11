@@ -10,6 +10,10 @@ Inspired by an enthusiasm for Queens, Houseki Puzzle expands the board sizes and
 
 Place exactly one gem in each row, column and colored region. Gems must not touch, even diagonally.
 
+## Motivation
+
+After enjoying Queens, I wanted a more challenging version of this kind of logic puzzle. Houseki Puzzle was created to offer larger boards and harder deduction-based puzzles, with a generator that aims to produce boards at different difficulty levels.
+
 ## Features
 
 - Board sizes from 6×6 to 12×12.
@@ -51,6 +55,10 @@ Higher difficulty boards may take longer to generate. The exact difficulty is no
 **Queensにハマったことをきっかけに制作した、高難易度の推理パズル。**
 
 [遊ぶ](https://quirune.github.io/houseki-puzzle/)
+
+### 開発のきっかけ
+
+Queensにハマり、もっと難しい問題を解きたいと思ったことが制作のきっかけです。盤面サイズと難易度の幅を広げ、より高度な推理を楽しめるパズルを目指しています。
 
 ### ルール・特徴
 
