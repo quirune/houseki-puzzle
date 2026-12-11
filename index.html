@@ -3,112 +3,233 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ほしあつめパズル</title>
+<title>ほうせきパズル</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scrollbar-gutter: stable; }
   body {
     font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif;
     background:
-      radial-gradient(1px 1px at 12% 22%, #fff 50%, transparent 51%),
-      radial-gradient(1.5px 1.5px at 78% 12%, #ffe9a8 50%, transparent 51%),
-      radial-gradient(1px 1px at 34% 68%, #fff 50%, transparent 51%),
-      radial-gradient(1.5px 1.5px at 88% 55%, #cfe8ff 50%, transparent 51%),
-      radial-gradient(1px 1px at 55% 38%, #fff 50%, transparent 51%),
-      radial-gradient(1px 1px at 5% 85%, #ffd6f2 50%, transparent 51%),
-      radial-gradient(1.5px 1.5px at 65% 88%, #fff 50%, transparent 51%),
-      radial-gradient(1px 1px at 92% 80%, #ffe9a8 50%, transparent 51%),
-      radial-gradient(ellipse at 50% -10%, #2b2a5e 0%, #141433 55%, #0a0a24 100%);
+      radial-gradient(1.5px 1.5px at 12% 18%, rgba(255,255,255,.9) 50%, transparent 51%),
+      radial-gradient(1px 1px at 82% 10%, rgba(255,233,168,.9) 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 30% 72%, rgba(255,255,255,.7) 50%, transparent 51%),
+      radial-gradient(1px 1px at 90% 58%, rgba(207,232,255,.9) 50%, transparent 51%),
+      radial-gradient(1px 1px at 58% 34%, rgba(255,255,255,.8) 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 6% 88%, rgba(255,214,242,.8) 50%, transparent 51%),
+      radial-gradient(1px 1px at 68% 90%, rgba(255,255,255,.7) 50%, transparent 51%),
+      radial-gradient(ellipse 90% 55% at 50% -8%, #4a2b63 0%, transparent 60%),
+      radial-gradient(ellipse 70% 45% at 85% 105%, #233a6b 0%, transparent 60%),
+      linear-gradient(180deg, #241536 0%, #17102b 55%, #100a20 100%);
     background-attachment: fixed;
-    color: #f2f0ff;
+    color: #f6f1ff;
     min-height: 100vh;
     display: flex; flex-direction: column; align-items: center;
-    padding: 20px 12px 40px;
+    padding: 22px 12px 44px;
     user-select: none; -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
   }
-  h1 { font-size: clamp(26px, 6vw, 38px); letter-spacing: .08em; text-shadow: 0 0 18px rgba(160,170,255,.8); }
-  .sub { margin: 6px 0 16px; font-size: 14px; color: #c9c6f5; text-align: center; line-height: 1.7; }
+  h1 {
+    font-size: clamp(28px, 7vw, 40px); letter-spacing: .1em; font-weight: 800;
+    display: flex; align-items: center; gap: .18em;
+    background: linear-gradient(92deg, #ffd6ec, #c9b8ff 45%, #a8e6ff);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 2px 10px rgba(190,150,255,.45));
+  }
+  h1 svg { width: .95em; height: .95em; color: #ff8fc7; filter: drop-shadow(0 2px 6px rgba(255,120,190,.6)); }
+  .sub { margin: 8px 0 16px; font-size: 14px; color: #d8cdf5; text-align: center; line-height: 1.75; }
+
+  .panel {
+    width: min(94vw, 540px);
+    background: rgba(255,255,255,.07);
+    border: 1px solid rgba(255,255,255,.16);
+    border-radius: 18px;
+    padding: 12px 14px;
+    backdrop-filter: blur(8px);
+    display: flex; flex-direction: column; gap: 10px;
+    margin-bottom: 14px;
+  }
+  .setting-row { display: flex; align-items: center; gap: 10px; }
+  .setting-label { font-size: 13px; font-weight: bold; color: #e6dcff; width: 3.2em; flex: none; letter-spacing: .06em; }
+  .segmented {
+    flex: 1; display: flex; background: rgba(10,6,26,.45);
+    border: 1px solid rgba(255,255,255,.14); border-radius: 999px; padding: 3px; gap: 3px;
+  }
+  .segmented button {
+    flex: 1; font-family: inherit; font-size: 14px; font-weight: bold; cursor: pointer;
+    border: none; border-radius: 999px; padding: 7px 0; background: transparent; color: #cbbff2;
+    transition: background .15s, color .15s; white-space: nowrap;
+  }
+  .segmented button.active {
+    background: linear-gradient(180deg, #ff9fd0, #e563a8); color: #fff;
+    box-shadow: 0 2px 10px rgba(240,110,180,.55);
+  }
+
   .status {
-    display: flex; gap: 18px; align-items: center; margin-bottom: 12px;
-    font-size: 15px; font-weight: bold;
+    width: min(94vw, 540px); height: 38px;
+    display: flex; gap: 10px; align-items: center; justify-content: center;
+    margin-bottom: 10px;
   }
-  .status .count { color: #ffe9a8; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.16);
+    border-radius: 999px; padding: 6px 16px; font-size: 15px; font-weight: bold;
+    min-width: 128px; justify-content: center; font-variant-numeric: tabular-nums;
+  }
+  .pill svg { width: 18px; height: 18px; color: #ff8fc7; }
+  .pill .count { color: #ffd9ec; }
+
+  .board-wrap {
+    position: relative;
+    width: min(94vw, 540px);
+    aspect-ratio: 1 / 1;
+    container-type: inline-size;
+  }
   #board {
-    display: grid; grid-template-columns: repeat(8, 1fr);
-    width: min(92vw, 520px); aspect-ratio: 1;
-    border: 3px solid #e8e6ff; border-radius: 10px; overflow: hidden;
-    box-shadow: 0 0 34px rgba(120,130,255,.45);
+    position: absolute; inset: 0;
+    display: grid;
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    grid-template-rows: repeat(var(--n), minmax(0, 1fr));
+    border: 3px solid rgba(246,236,255,.92);
+    border-radius: 16px; overflow: hidden;
+    box-shadow: 0 14px 44px rgba(0,0,0,.5), 0 0 36px rgba(190,130,255,.35);
     touch-action: manipulation;
+    background: #2a1c44;
   }
   .cell {
-    position: relative; display: flex; align-items: center; justify-content: center;
-    cursor: pointer; font-size: clamp(22px, 6.4vw, 38px); line-height: 1;
-    border: 0 solid rgba(20,20,51,.55);
+    position: relative; min-width: 0; min-height: 0; overflow: hidden;
+    cursor: pointer; border: 0 solid rgba(46,26,74,.6);
   }
-  .cell .x { color: rgba(30,30,70,.55); font-size: .62em; font-weight: bold; pointer-events: none; }
-  .cell .x.auto { color: rgba(30,30,70,.28); }
-  .cell .planet { pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0,0,0,.35)); }
-  .cell.bad { background-image: repeating-linear-gradient(45deg, rgba(255,60,80,.55) 0 8px, rgba(255,60,80,.25) 8px 16px) !important; }
-  .cell.bad .planet { filter: drop-shadow(0 0 6px rgba(255,0,40,.9)); }
-  .controls {
-    display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;
-    margin-top: 18px; align-items: center;
+  .cell .inner {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    pointer-events: none;
   }
-  button {
-    font-family: inherit; font-size: 15px; font-weight: bold; cursor: pointer;
-    border: none; border-radius: 999px; padding: 10px 20px;
-    background: linear-gradient(180deg, #7b7fe0, #565bd0); color: #fff;
-    box-shadow: 0 3px 10px rgba(90,100,230,.5);
+  .cell svg.gem {
+    width: 74%; height: 74%; display: block;
+    filter: drop-shadow(0 2px 3px rgba(40,10,60,.45));
+    animation: gem-in .16s ease-out;
   }
-  button:active { transform: translateY(1px); }
-  button.sub-btn { background: rgba(255,255,255,.14); color: #e8e6ff; box-shadow: none; border: 1px solid rgba(255,255,255,.35); }
-  label.toggle {
-    display: flex; align-items: center; gap: 7px; font-size: 14px; cursor: pointer;
-    background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.3);
-    border-radius: 999px; padding: 9px 16px;
+  @keyframes gem-in { from { transform: scale(.55); } to { transform: scale(1); } }
+  .cell .x {
+    color: rgba(46,26,74,.6); font-weight: 800; line-height: 1;
+    font-size: calc(100cqw / var(--n) * .42);
   }
-  label.toggle input { width: 17px; height: 17px; accent-color: #8f94ff; }
+  .cell .x.auto { color: rgba(46,26,74,.26); }
+  .cell.bad { background-image: repeating-linear-gradient(45deg, rgba(255,45,85,.5) 0 9px, rgba(255,45,85,.22) 9px 18px) !important; }
+  .cell.bad svg.gem { filter: drop-shadow(0 0 7px rgba(255,0,60,.95)); }
+
+  #generating {
+    position: absolute; inset: 0; z-index: 3;
+    display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+    background: rgba(24,14,44,.72); border-radius: 16px; backdrop-filter: blur(3px);
+    font-size: 16px; font-weight: bold; color: #f3eaff; letter-spacing: .08em;
+  }
+  #generating.show { display: flex; }
+  #generating svg { width: 64px; height: 64px; color: #ff8fc7; animation: spin-gem 1.1s ease-in-out infinite; }
+  @keyframes spin-gem { 0% { transform: rotate(-14deg) scale(1); } 50% { transform: rotate(14deg) scale(1.12); } 100% { transform: rotate(-14deg) scale(1); } }
+
   #clear {
-    display: none; margin-top: 18px; text-align: center;
-    font-size: clamp(20px, 5vw, 28px); font-weight: bold; color: #ffe9a8;
-    text-shadow: 0 0 16px rgba(255,210,90,.8);
-    animation: pop .5s ease;
+    height: 46px; display: flex; align-items: center; justify-content: center;
+    font-size: clamp(20px, 5.4vw, 28px); font-weight: 800; color: #ffe3f1;
+    text-shadow: 0 0 18px rgba(255,150,205,.9);
+    visibility: hidden;
   }
+  #clear.show { visibility: visible; animation: pop .5s ease; }
   @keyframes pop { 0% { transform: scale(.6); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
-  .rules { margin-top: 22px; max-width: 520px; font-size: 13.5px; color: #b9b6e8; line-height: 1.9; }
-  .rules b { color: #e8e6ff; }
-  .sparkle { position: fixed; pointer-events: none; font-size: 20px; animation: fall 2.2s ease-in forwards; z-index: 10; }
+
+  .controls {
+    display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center;
+    width: min(94vw, 540px);
+  }
+  .controls button {
+    font-family: inherit; font-size: 15px; font-weight: bold; cursor: pointer;
+    border: none; border-radius: 999px; padding: 11px 20px;
+    background: linear-gradient(180deg, #b18cff, #7d5ce0); color: #fff;
+    box-shadow: 0 4px 14px rgba(140,100,240,.5);
+  }
+  .controls button:active { transform: translateY(1px); }
+  .controls button:disabled { opacity: .45; cursor: default; transform: none; }
+  .controls button.sub-btn {
+    background: rgba(255,255,255,.1); color: #efe8ff; box-shadow: none;
+    border: 1px solid rgba(255,255,255,.3);
+  }
+  label.toggle {
+    display: inline-flex; align-items: center; gap: 7px; font-size: 14px; cursor: pointer;
+    background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.28);
+    border-radius: 999px; padding: 10px 16px;
+  }
+  label.toggle input { width: 17px; height: 17px; accent-color: #e563a8; }
+
+  .rules { margin-top: 24px; width: min(94vw, 540px); font-size: 13.5px; color: #c4b8ea; line-height: 1.95; }
+  .rules b { color: #f3eaff; }
+  .credit { margin-top: 14px; font-size: 11px; color: #8d7fc0; }
+  .credit a { color: #a995dd; }
+  .sparkle { position: fixed; pointer-events: none; z-index: 10; animation: fall 2.2s ease-in forwards; }
+  .sparkle svg { width: 22px; height: 22px; display: block; }
   @keyframes fall { to { transform: translateY(105vh) rotate(320deg); opacity: 0; } }
 </style>
 </head>
 <body>
-  <h1>✨ ほしあつめパズル ✨</h1>
-  <p class="sub">各行・各列・各色の星雲に、天体を1つずつ置こう。<br>天体同士は、ななめも含めて隣り合えないよ。</p>
-  <div class="status"><span>あつめた天体 <span class="count" id="count">0</span> / 8</span><span id="timer">⏱ 0:00</span></div>
-  <div id="board"></div>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="gem" viewBox="0 0 512 512"><polygon points="509.344,159.094 509.344,159.078 428.906,76.625 375.906,159.094" fill="currentColor" fill-opacity="0.62"/><polygon points="188.531,192.547 256,445.063 323.484,192.547" fill="currentColor" fill-opacity="1.0"/><polygon points="198.953,159.094 312.453,159.094 312.453,159.078 254.797,79.625 198.953,159.078" fill="currentColor" fill-opacity="0.85"/><polygon points="344.422,146.188 395.375,66.938 286.906,66.938 344.406,146.188" fill="currentColor" fill-opacity="0.72"/><polygon points="222.844,66.938 116.625,66.938 167.375,145.844" fill="currentColor" fill-opacity="0.55"/><polygon points="83.094,76.625 2.656,159.078 2.656,159.094 136.125,159.094" fill="currentColor" fill-opacity="0.48"/><polygon points="0,192.547 220.313,441.094 220.328,441.125 153.906,192.547" fill="currentColor" fill-opacity="0.8"/><polygon points="358.094,192.547 291.688,441.125 291.703,441.094 512,192.547" fill="currentColor" fill-opacity="0.68"/></symbol></defs></svg>
+  <h1><svg><use href="#gem"/></svg>ほうせきパズル<svg><use href="#gem"/></svg></h1>
+  <p class="sub">各行・各列・各色のエリアに、宝石を1つずつ置こう。<br>宝石同士は、ななめも含めて隣り合えないよ。</p>
+
+  <div class="panel">
+    <div class="setting-row">
+      <span class="setting-label">サイズ</span>
+      <div class="segmented" id="size-seg">
+        <button data-size="6">6×6</button>
+        <button data-size="7">7×7</button>
+        <button data-size="8">8×8</button>
+        <button data-size="9">9×9</button>
+      </div>
+    </div>
+    <div class="setting-row">
+      <span class="setting-label">レベル</span>
+      <div class="segmented" id="level-seg">
+        <button data-level="1">やさしい</button>
+        <button data-level="2">ふつう</button>
+        <button data-level="3">むずかしい</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="status">
+    <span class="pill"><svg><use href="#gem"/></svg><span><span class="count" id="count">0</span> / <span id="total">8</span></span></span>
+    <span class="pill" id="timer">⏱ 0:00</span>
+  </div>
+
+  <div class="board-wrap" id="board-wrap">
+    <div id="board"></div>
+    <div id="generating"><svg><use href="#gem"/></svg><span>盤面をつくっています…</span></div>
+  </div>
   <div id="clear">🎉 ぜんぶ集まった！クリア！ 🎉</div>
+
   <div class="controls">
-    <button id="new">🌌 新しい盤面</button>
+    <button id="new">新しい盤面</button>
     <button id="reset" class="sub-btn">↩ やり直し</button>
     <button id="undo" class="sub-btn">ひとつ戻す</button>
     <button id="hint" class="sub-btn">💡 ヒント</button>
     <label class="toggle"><input type="checkbox" id="autox" checked>置いたら自動で✕</label>
   </div>
+
   <div class="rules">
     <b>遊び方</b><br>
-    ・マスをタップすると 空 → ✕（候補消し）→ 天体 → 空 と切り替わります<br>
-    ・各行・各列・各色の星雲に天体はちょうど1つずつ<br>
-    ・天体同士は上下左右・ななめの隣接マスに置けません<br>
-    ・ルール違反の天体は赤くなります<br>
+    ・マスをタップすると 空 → ✕（候補消し）→ 宝石 → 空 と切り替わります<br>
+    ・各行・各列・各色のエリアに宝石はちょうど1つずつ<br>
+    ・宝石同士は上下左右・ななめの隣接マスに置けません<br>
+    ・ルール違反の宝石は赤くなります<br>
     ・どの盤面も<b>答えは1つだけ</b>で、<b>推理だけで解ける</b>ことが保証されています
   </div>
+  <p class="credit">宝石アイコン: <a href="https://icooon-mono.com/10614-%e5%ae%9d%e7%9f%b3%e3%81%ae%e7%84%a1%e6%96%99%e3%82%a2%e3%82%a4%e3%82%b3%e3%83%b3/" target="_blank" rel="noopener">ICOOON MONO</a>（色を変更して使用）</p>
+
 <script>
-// ===== ほしあつめパズル 生成ロジック =====
-// 保証: (1) 解はちょうど1つ (2) 基本推論の繰り返しだけで全駒が確定する（当てずっぽう不要）
-const N = 8;
+// ===== ほうせきパズル 生成ロジック =====
+// 保証: (1) 解はちょうど1つ (2) 推理だけで全駒が確定する（当てずっぽう不要）
+// レベル: 1=やさしい（基本推論のみ） 2=ふつう（＋収まり推論） 3=むずかしい（＋部分集合推論）
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
-// 条件（各行・各列1個、隣接不可）を満たす解配置をランダム生成
-function randSolution() {
+function randSolution(N) {
   const p = new Array(N).fill(-1), used = new Set();
   (function bt(r) {
     if (r === N) return true;
@@ -123,8 +244,7 @@ function randSolution() {
   return p;
 }
 
-// 解の各マスを種に領域を成長させる（各領域は連結、サイズはなるべく均等に）
-function growRegions(sol) {
+function growRegions(N, sol) {
   const reg = Array.from({ length: N }, () => new Array(N).fill(-1));
   const size = new Array(N).fill(1);
   sol.forEach((c, r) => reg[r][c] = r);
@@ -147,8 +267,7 @@ function growRegions(sol) {
   return reg;
 }
 
-// 解を最大 limit 個まで列挙
-function findSolutions(reg, limit = 2) {
+function findSolutions(N, reg, limit = 2) {
   const sols = [], p = new Array(N).fill(-1);
   const usedCol = new Set(), usedReg = new Set();
   (function bt(r) {
@@ -164,7 +283,7 @@ function findSolutions(reg, limit = 2) {
   return sols;
 }
 
-function connected(reg, g, exclude) {
+function connected(N, reg, g, exclude) {
   let start = null, total = 0;
   for (let r = 0; r < N; r++) for (let c = 0; c < N; c++)
     if (reg[r][c] === g && !(exclude && r === exclude[0] && c === exclude[1])) { total++; if (!start) start = [r, c]; }
@@ -183,11 +302,9 @@ function connected(reg, g, exclude) {
   return seen.size === total;
 }
 
-// 別解が存在する間、別解の駒マスを「別解の他の駒と同じ領域」へ移して別解を潰す
-// （解マス自体は動かさないので本来の解は常に有効。領域の連結性も保つ）
-function repairToUnique(reg, sol, maxIter = 300) {
+function repairToUnique(N, reg, sol, maxIter = 400) {
   for (let iter = 0; iter < maxIter; iter++) {
-    const sols = findSolutions(reg, 2);
+    const sols = findSolutions(N, reg, 2);
     if (sols.length === 1) return true;
     const alt = sols.find(s => s.some((c, r) => c !== sol[r]));
     if (!alt) return true;
@@ -204,7 +321,7 @@ function repairToUnique(reg, sol, maxIter = 300) {
           const nr = r + dr, nc = c + dc;
           if (nr >= 0 && nr < N && nc >= 0 && nc < N && reg[nr][nc] === h) adj = true;
         }
-        if (!adj || !connected(reg, g, [r, c])) continue;
+        if (!adj || !connected(N, reg, g, [r, c])) continue;
         moves.push([r, c, h]);
       }
     }
@@ -215,11 +332,12 @@ function repairToUnique(reg, sol, maxIter = 300) {
   return false;
 }
 
-// 人間向け基本推論だけで全駒が確定するか
-// ルール: 行/列/領域で候補が1つ→確定、確定駒の行・列・領域・隣接を除外、
-// 領域が1行/1列に収まる場合の除外、行/列が1領域に収まる場合の除外、
-// 2〜3領域が2〜3行/列に収まる場合の除外、2〜3行が2〜3領域/列に収まる場合の除外
-function logicSolve(reg) {
+// Logic solver with tier limit.
+// tier1: singles only (row/col/region candidate==1) + placement elimination
+// tier2: + confinement (region confined to 1 row/col; row/col confined to 1 region)
+// tier3: + subsets (2-3 regions/rows)
+// Returns true if fully solved within tier limit.
+function logicSolve(N, reg, maxTier) {
   let cand = Array.from({ length: N }, () => new Set([...Array(N).keys()]));
   const queen = new Array(N).fill(-1), queenCol = new Array(N).fill(-1), queenReg = new Array(N).fill(-1);
   const elim = (r, c) => cand[r].delete(c);
@@ -256,6 +374,7 @@ function logicSolve(reg) {
       if (cells.length === 1) { place(cells[0][0], cells[0][1]); progress = true; }
     }
     if (queen.every(q => q !== -1)) return true;
+    if (maxTier < 2) continue;
     for (let g = 0; g < N; g++) if (queenReg[g] === -1) {
       const cells = cellsOfRegion(g);
       const rows = new Set(cells.map(x => x[0])), cols = new Set(cells.map(x => x[1]));
@@ -280,6 +399,8 @@ function logicSolve(reg) {
           for (const cc of [...cand[r]]) if (cc !== c && reg[r][cc] === g && elim(r, cc)) progress = true;
       }
     }
+    if (queen.every(q => q !== -1)) return true;
+    if (maxTier < 3) continue;
     const openRegs = [...Array(N).keys()].filter(g => queenReg[g] === -1);
     const openRows = [...Array(N).keys()].filter(r => queen[r] === -1);
     for (const k of [2, 3]) {
@@ -308,55 +429,297 @@ function logicSolve(reg) {
   return queen.every(q => q !== -1);
 }
 
-// 一意解かつ推理で解ける盤面を生成
-function generatePuzzle() {
+// difficulty: 1=easy(tier1), 2=normal(tier2), 3=hard(tier3), 0=not logic-solvable
+function classify(N, reg) {
+  if (logicSolve(N, reg, 1)) return 1;
+  if (logicSolve(N, reg, 2)) return 2;
+  if (logicSolve(N, reg, 3)) return 3;
+  return 0;
+}
+
+function generatePuzzle(N, level) {
   while (true) {
-    const sol = randSolution();
-    const reg = growRegions(sol);
-    if (!repairToUnique(reg, sol)) continue;
-    if (!logicSolve(reg)) continue;
+    const sol = randSolution(N);
+    const reg = growRegions(N, sol);
+    if (!repairToUnique(N, reg, sol)) continue;
+    if (classify(N, reg) !== level) continue;
     return { regions: reg, solution: sol };
   }
 }
+
+module.exports = { shuffle, randSolution, growRegions, findSolutions, connected, repairToUnique, logicSolve, classify, generatePuzzle };
+function repairToUnique(N, reg, sol, maxIter = 50) {
+  for (let iter = 0; iter < maxIter; iter++) {
+    const sols = findSolutions(N, reg, 2);
+    if (sols.length === 1) return true;
+    const alt = sols.find(s => s.some((c, r) => c !== sol[r]));
+    if (!alt) return true;
+    const moves = [];
+    for (let r = 0; r < N; r++) {
+      if (alt[r] === sol[r]) continue;
+      const c = alt[r], g = reg[r][c];
+      const targets = new Set();
+      for (let r2 = 0; r2 < N; r2++) if (r2 !== r) targets.add(reg[r2][alt[r2]]);
+      for (const h of targets) {
+        if (h === g) continue;
+        let adj = false;
+        for (const [dr, dc] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+          const nr = r + dr, nc = c + dc;
+          if (nr >= 0 && nr < N && nc >= 0 && nc < N && reg[nr][nc] === h) adj = true;
+        }
+        if (!adj || !connected(N, reg, g, [r, c])) continue;
+        moves.push([r, c, h]);
+      }
+    }
+    if (!moves.length) return false;
+    const [r, c, h] = moves[Math.floor(Math.random() * moves.length)];
+    reg[r][c] = h;
+  }
+  return false;
+}
+
+// Returns difficulty tier actually required: 1,2,3 or 0 if not logic-solvable.
+// Each round: apply tier1 rules; only if no progress, tier2; only if still none, tier3.
+function classify(N, reg) {
+  let cand = Array.from({ length: N }, () => new Set([...Array(N).keys()]));
+  const queen = new Array(N).fill(-1), queenCol = new Array(N).fill(-1), queenReg = new Array(N).fill(-1);
+  const elim = (r, c) => cand[r].delete(c);
+  let tierUsed = 1;
+  function place(r, c) {
+    queen[r] = c; queenCol[c] = r; queenReg[reg[r][c]] = r;
+    for (let rr = 0; rr < N; rr++) for (let cc = 0; cc < N; cc++) {
+      if (rr === r && cc === c) continue;
+      if (rr === r || cc === c || reg[rr][cc] === reg[r][c] || (Math.abs(rr - r) <= 1 && Math.abs(cc - c) <= 1)) elim(rr, cc);
+    }
+    cand[r] = new Set([c]);
+  }
+  const cellsOfRegion = g => {
+    const a = [];
+    for (let r = 0; r < N; r++) if (queen[r] === -1) for (const c of cand[r]) if (reg[r][c] === g) a.push([r, c]);
+    return a;
+  };
+  const combos = (arr, k) => k === 1 ? arr.map(x => [x]) : arr.flatMap((x, i) => combos(arr.slice(i + 1), k - 1).map(y => [x, ...y]));
+
+  function tier1() {
+    let progress = false;
+    for (let r = 0; r < N; r++) if (queen[r] === -1) {
+      if (cand[r].size === 0) return -1;
+      if (cand[r].size === 1) { place(r, [...cand[r]][0]); progress = true; }
+    }
+    for (let c = 0; c < N; c++) if (queenCol[c] === -1) {
+      const rows = [];
+      for (let r = 0; r < N; r++) if (queen[r] === -1 && cand[r].has(c)) rows.push(r);
+      if (!rows.length) return -1;
+      if (rows.length === 1) { place(rows[0], c); progress = true; }
+    }
+    for (let g = 0; g < N; g++) if (queenReg[g] === -1) {
+      const cells = cellsOfRegion(g);
+      if (!cells.length) return -1;
+      if (cells.length === 1) { place(cells[0][0], cells[0][1]); progress = true; }
+    }
+    return progress;
+  }
+  function tier2() {
+    let progress = false;
+    for (let g = 0; g < N; g++) if (queenReg[g] === -1) {
+      const cells = cellsOfRegion(g);
+      const rows = new Set(cells.map(x => x[0])), cols = new Set(cells.map(x => x[1]));
+      if (rows.size === 1) { const r = [...rows][0]; for (const c of [...cand[r]]) if (reg[r][c] !== g && elim(r, c)) progress = true; }
+      if (cols.size === 1) { const c = [...cols][0]; for (let r = 0; r < N; r++) if (queen[r] === -1 && reg[r][c] !== g && elim(r, c)) progress = true; }
+    }
+    for (let r = 0; r < N; r++) if (queen[r] === -1) {
+      const regs = new Set([...cand[r]].map(c => reg[r][c]));
+      if (regs.size === 1) {
+        const g = [...regs][0];
+        for (let rr = 0; rr < N; rr++) if (rr !== r && queen[rr] === -1)
+          for (const c of [...cand[rr]]) if (reg[rr][c] === g && elim(rr, c)) progress = true;
+      }
+    }
+    for (let c = 0; c < N; c++) if (queenCol[c] === -1) {
+      const rows = [];
+      for (let r = 0; r < N; r++) if (queen[r] === -1 && cand[r].has(c)) rows.push(r);
+      const regs = new Set(rows.map(r => reg[r][c]));
+      if (regs.size === 1) {
+        const g = [...regs][0];
+        for (let r = 0; r < N; r++) if (queen[r] === -1)
+          for (const cc of [...cand[r]]) if (cc !== c && reg[r][cc] === g && elim(r, cc)) progress = true;
+      }
+    }
+    return progress;
+  }
+  function tier3() {
+    let progress = false;
+    const openRegs = [...Array(N).keys()].filter(g => queenReg[g] === -1);
+    const openRows = [...Array(N).keys()].filter(r => queen[r] === -1);
+    for (const k of [2, 3]) {
+      for (const subset of combos(openRegs, k)) {
+        const cells = subset.flatMap(g => cellsOfRegion(g));
+        const rows = new Set(cells.map(x => x[0])), cols = new Set(cells.map(x => x[1]));
+        if (rows.size === k)
+          for (const r of rows) for (const c of [...cand[r]]) if (!subset.includes(reg[r][c]) && elim(r, c)) progress = true;
+        if (cols.size === k)
+          for (let r = 0; r < N; r++) if (queen[r] === -1)
+            for (const c of [...cand[r]]) if (cols.has(c) && !subset.includes(reg[r][c]) && elim(r, c)) progress = true;
+      }
+      for (const subset of combos(openRows, k)) {
+        const regs = new Set(), cols = new Set();
+        subset.forEach(r => [...cand[r]].forEach(c => { regs.add(reg[r][c]); cols.add(c); }));
+        if (regs.size === k)
+          for (let r = 0; r < N; r++) if (queen[r] === -1 && !subset.includes(r))
+            for (const c of [...cand[r]]) if (regs.has(reg[r][c]) && elim(r, c)) progress = true;
+        if (cols.size === k)
+          for (let r = 0; r < N; r++) if (queen[r] === -1 && !subset.includes(r))
+            for (const c of [...cand[r]]) if (cols.has(c) && elim(r, c)) progress = true;
+      }
+    }
+    return progress;
+  }
+
+  let guard = 0;
+  while (guard++ < 500) {
+    if (queen.every(q => q !== -1)) return tierUsed;
+    let p = tier1();
+    if (p === -1) return 0;
+    if (p) continue;
+    p = tier2();
+    if (p) { tierUsed = Math.max(tierUsed, 2); continue; }
+    p = tier3();
+    if (p) { tierUsed = 3; continue; }
+    return 0;
+  }
+  return queen.every(q => q !== -1) ? tierUsed : 0;
+}
+
+function generatePuzzle(N, level) {
+  while (true) {
+    const sol = randSolution(N);
+    const reg = growRegions(N, sol);
+    if (!repairToUnique(N, reg, sol)) continue;
+    if (classify(N, reg) !== level) continue;
+    return { regions: reg, solution: sol };
+  }
+}
+
+
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { N, generatePuzzle, findSolutions, logicSolve, connected };
+  module.exports = { shuffle, randSolution, growRegions, findSolutions, connected, repairToUnique, classify, generatePuzzle };
 }
 
 </script>
 <script>
 // ===== UI =====
-const PLANETS = ['🌍','🪐','🌙','☀️','⭐','🌟','💫','☄️'];
-const COLORS = ['#f7b8c4','#a8dadc','#ffe3a3','#b8b5ff','#a7e8bd','#ffc4a3','#9fd8ff','#e3b3ff'];
-let regions, solution, planetOf, colorOf;
-let state; // 0=空 1=✕ 2=天体
+// エリア色（淡い背景）と宝石色（濃い色）のペア
+const PALETTE = [
+  { bg: '#f8c9d4', gem: '#d81b60' }, // ルビー
+  { bg: '#bfd9f8', gem: '#1565c0' }, // サファイア
+  { bg: '#b9e8cb', gem: '#00897b' }, // エメラルド
+  { bg: '#e0ccf7', gem: '#7b1fa2' }, // アメジスト
+  { bg: '#fde6b0', gem: '#ef8f00' }, // トパーズ
+  { bg: '#b8ecec', gem: '#0097a7' }, // アクアマリン
+  { bg: '#f6c3ac', gem: '#c62828' }, // ガーネット
+  { bg: '#e2f2b8', gem: '#689f38' }, // ペリドット
+  { bg: '#f7d7ee', gem: '#ad4fa0' }, // オパール
+];
+let N = 8, level = 2;
+try {
+  const saved = JSON.parse(localStorage.getItem('hoseki-puzzle-settings') || '{}');
+  if ([6, 7, 8, 9].includes(saved.size)) N = saved.size;
+  if ([1, 2, 3].includes(saved.level)) level = saved.level;
+  if (typeof saved.autox === 'boolean') document.getElementById('autox').checked = saved.autox;
+} catch (e) { /* localStorage不可でも遊べる */ }
+
+let regions = null, solution = null, colorOf = null;
+let state = null; // 0=空 1=✕ 2=宝石
 let history = [];
 let cleared = false, startTime = null, timerId = null;
+let generating = false;
+let prefetched = null; // {key, puzzle} 次の盤面を先読み生成しておく
+let prefetchToken = 0;
 
 const boardEl = document.getElementById('board');
+const boardWrapEl = document.getElementById('board-wrap');
 const countEl = document.getElementById('count');
+const totalEl = document.getElementById('total');
 const clearEl = document.getElementById('clear');
 const timerEl = document.getElementById('timer');
 const autoxEl = document.getElementById('autox');
+const genEl = document.getElementById('generating');
+const newBtn = document.getElementById('new');
 
-function newGame() {
-  const p = generatePuzzle();
-  regions = p.regions; solution = p.solution;
-  planetOf = shuffle([...PLANETS]);
-  colorOf = shuffle([...COLORS]);
+function saveSettings() {
+  try {
+    localStorage.setItem('hoseki-puzzle-settings',
+      JSON.stringify({ size: N, level, autox: autoxEl.checked }));
+  } catch (e) { /* 無視 */ }
+}
+function settingsKey() { return N + 'x' + level; }
+
+// 生成は時間分割して非同期に行い、UIを固まらせない
+function generateAsync(size, lv, onDone) {
+  const deadline = () => performance.now() + 14;
+  (function step() {
+    const until = deadline();
+    while (performance.now() < until) {
+      const sol = randSolution(size);
+      const reg = growRegions(size, sol);
+      if (!repairToUnique(size, reg, sol)) continue;
+      if (classify(size, reg) !== lv) continue;
+      onDone({ regions: reg, solution: sol });
+      return;
+    }
+    setTimeout(step, 0);
+  })();
+}
+
+function prefetchNext() {
+  const token = ++prefetchToken;
+  const key = settingsKey();
+  generateAsync(N, level, puzzle => {
+    if (token === prefetchToken && key === settingsKey()) prefetched = { key, puzzle };
+  });
+}
+
+function applyPuzzle(puzzle) {
+  regions = puzzle.regions; solution = puzzle.solution;
+  colorOf = shuffle([...PALETTE]).slice(0, N);
   state = Array.from({ length: N }, () => new Array(N).fill(0));
   history = []; cleared = false;
-  clearEl.style.display = 'none';
+  clearEl.classList.remove('show');
+  totalEl.textContent = N;
+  boardWrapEl.style.setProperty('--n', N);
   startTime = Date.now();
   clearInterval(timerId);
   timerId = setInterval(tick, 500); tick();
   render();
 }
+
+function newGame() {
+  if (generating) return;
+  if (prefetched && prefetched.key === settingsKey()) {
+    const puzzle = prefetched.puzzle;
+    prefetched = null;
+    applyPuzzle(puzzle);
+    prefetchNext();
+    return;
+  }
+  generating = true;
+  newBtn.disabled = true;
+  genEl.classList.add('show');
+  generateAsync(N, level, puzzle => {
+    generating = false;
+    newBtn.disabled = false;
+    genEl.classList.remove('show');
+    applyPuzzle(puzzle);
+    prefetchNext();
+  });
+}
+
 function tick() {
   if (!startTime) return;
   const s = Math.floor((Date.now() - startTime) / 1000);
   timerEl.textContent = '⏱ ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
 }
-function queens() {
+function gems() {
   const q = [];
   for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (state[r][c] === 2) q.push([r, c]);
   return q;
@@ -384,48 +747,56 @@ function autoXSet(q) {
   return s;
 }
 function render() {
-  const q = queens(), bad = conflictSet(q), ax = autoXSet(q);
+  if (!regions) return;
+  const q = gems(), bad = conflictSet(q), ax = autoXSet(q);
   countEl.textContent = q.length;
   boardEl.innerHTML = '';
+  const frag = document.createDocumentFragment();
   for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
     const cell = document.createElement('div');
+    const g = regions[r][c];
     cell.className = 'cell' + (bad.has(r + ',' + c) ? ' bad' : '');
     cell.style.background =
-      'radial-gradient(circle at 30% 25%, rgba(255,255,255,.45), rgba(255,255,255,0) 55%), ' + colorOf[regions[r][c]];
+      'radial-gradient(circle at 32% 24%, rgba(255,255,255,.55), rgba(255,255,255,0) 58%), ' + colorOf[g].bg;
     const bw = d => d ? '3px' : '1px';
-    cell.style.borderTopWidth    = bw(r === 0 || regions[r - 1][c] !== regions[r][c]);
-    cell.style.borderBottomWidth = bw(r === N - 1 || regions[r + 1][c] !== regions[r][c]);
-    cell.style.borderLeftWidth   = bw(c === 0 || regions[r][c - 1] !== regions[r][c]);
-    cell.style.borderRightWidth  = bw(c === N - 1 || regions[r][c + 1] !== regions[r][c]);
-    cell.style.borderColor = 'rgba(20,20,51,.65)';
-    if (state[r][c] === 2) cell.innerHTML = '<span class="planet">' + planetOf[regions[r][c]] + '</span>';
-    else if (state[r][c] === 1) cell.innerHTML = '<span class="x">✕</span>';
-    else if (ax.has(r + ',' + c)) cell.innerHTML = '<span class="x auto">✕</span>';
+    cell.style.borderTopWidth    = bw(r === 0 || regions[r - 1][c] !== g);
+    cell.style.borderBottomWidth = bw(r === N - 1 || regions[r + 1][c] !== g);
+    cell.style.borderLeftWidth   = bw(c === 0 || regions[r][c - 1] !== g);
+    cell.style.borderRightWidth  = bw(c === N - 1 || regions[r][c + 1] !== g);
+    let inner = '';
+    if (state[r][c] === 2)
+      inner = '<span class="inner"><svg class="gem" style="color:' + colorOf[g].gem + '"><use href="#gem"/></svg></span>';
+    else if (state[r][c] === 1)
+      inner = '<span class="inner"><span class="x">✕</span></span>';
+    else if (ax.has(r + ',' + c))
+      inner = '<span class="inner"><span class="x auto">✕</span></span>';
+    cell.innerHTML = inner;
     cell.addEventListener('click', () => tap(r, c));
-    boardEl.appendChild(cell);
+    frag.appendChild(cell);
   }
+  boardEl.appendChild(frag);
   if (!cleared && q.length === N && bad.size === 0) {
     cleared = true;
     clearInterval(timerId);
-    clearEl.style.display = 'block';
+    clearEl.classList.add('show');
     celebrate();
   }
 }
 function tap(r, c) {
-  if (cleared) return;
+  if (cleared || generating || !regions) return;
   history.push(state.map(row => [...row]));
-  if (history.length > 200) history.shift();
-  const ax = autoXSet(queens());
-  if (state[r][c] === 0 && ax.has(r + ',' + c)) state[r][c] = 2; // 自動✕表示中は天体へ
+  if (history.length > 300) history.shift();
+  const ax = autoXSet(gems());
+  if (state[r][c] === 0 && ax.has(r + ',' + c)) state[r][c] = 2; // 自動✕表示中は宝石へ
   else state[r][c] = (state[r][c] + 1) % 3;
   render();
 }
 function celebrate() {
-  const stars = ['⭐','🌟','✨','💫','🪐','🌙'];
-  for (let i = 0; i < 40; i++) {
+  const colors = PALETTE.map(p => p.gem);
+  for (let i = 0; i < 42; i++) {
     const s = document.createElement('div');
     s.className = 'sparkle';
-    s.textContent = stars[Math.floor(Math.random() * stars.length)];
+    s.innerHTML = '<svg style="color:' + colors[Math.floor(Math.random() * colors.length)] + '"><use href="#gem"/></svg>';
     s.style.left = Math.random() * 100 + 'vw';
     s.style.top = '-40px';
     s.style.animationDelay = (Math.random() * 0.8) + 's';
@@ -433,34 +804,55 @@ function celebrate() {
     setTimeout(() => s.remove(), 3200);
   }
 }
-document.getElementById('new').addEventListener('click', newGame);
+
+function syncSegmented() {
+  document.querySelectorAll('#size-seg button').forEach(b =>
+    b.classList.toggle('active', Number(b.dataset.size) === N));
+  document.querySelectorAll('#level-seg button').forEach(b =>
+    b.classList.toggle('active', Number(b.dataset.level) === level));
+}
+function changeSettings() {
+  saveSettings();
+  syncSegmented();
+  prefetched = null;
+  prefetchToken++; // 進行中の先読みを無効化
+  newGame();
+}
+document.querySelectorAll('#size-seg button').forEach(b =>
+  b.addEventListener('click', () => { if (Number(b.dataset.size) !== N) { N = Number(b.dataset.size); changeSettings(); } }));
+document.querySelectorAll('#level-seg button').forEach(b =>
+  b.addEventListener('click', () => { if (Number(b.dataset.level) !== level) { level = Number(b.dataset.level); changeSettings(); } }));
+
+newBtn.addEventListener('click', newGame);
 document.getElementById('reset').addEventListener('click', () => {
+  if (!regions || generating) return;
   history.push(state.map(row => [...row]));
   state = Array.from({ length: N }, () => new Array(N).fill(0));
-  cleared = false; clearEl.style.display = 'none';
+  cleared = false; clearEl.classList.remove('show');
   startTime = Date.now(); clearInterval(timerId); timerId = setInterval(tick, 500); tick();
   render();
 });
 document.getElementById('undo').addEventListener('click', () => {
-  if (!history.length) return;
+  if (!history.length || generating) return;
   state = history.pop();
-  cleared = false; clearEl.style.display = 'none';
+  cleared = false; clearEl.classList.remove('show');
   render();
 });
 document.getElementById('hint').addEventListener('click', () => {
-  if (cleared) return;
+  if (cleared || generating || !regions) return;
   const missing = [];
   for (let r = 0; r < N; r++) if (state[r][solution[r]] !== 2) missing.push(r);
   if (!missing.length) return;
   history.push(state.map(row => [...row]));
   const r = missing[Math.floor(Math.random() * missing.length)];
-  // その行・列・領域の間違い天体を消してから正解を置く
-  for (const [qr, qc] of queens())
+  for (const [qr, qc] of gems())
     if (qr === r || qc === solution[r] || regions[qr][qc] === regions[r][solution[r]]) state[qr][qc] = 0;
   state[r][solution[r]] = 2;
   render();
 });
-autoxEl.addEventListener('change', render);
+autoxEl.addEventListener('change', () => { saveSettings(); render(); });
+
+syncSegmented();
 newGame();
 </script>
 </body>
