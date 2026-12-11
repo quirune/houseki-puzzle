@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ほしあつめパズル</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif;
+    background:
+      radial-gradient(1px 1px at 12% 22%, #fff 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 78% 12%, #ffe9a8 50%, transparent 51%),
+      radial-gradient(1px 1px at 34% 68%, #fff 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 88% 55%, #cfe8ff 50%, transparent 51%),
+      radial-gradient(1px 1px at 55% 38%, #fff 50%, transparent 51%),
+      radial-gradient(1px 1px at 5% 85%, #ffd6f2 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 65% 88%, #fff 50%, transparent 51%),
+      radial-gradient(1px 1px at 92% 80%, #ffe9a8 50%, transparent 51%),
+      radial-gradient(ellipse at 50% -10%, #2b2a5e 0%, #141433 55%, #0a0a24 100%);
+    background-attachment: fixed;
+    color: #f2f0ff;
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 20px 12px 40px;
+    user-select: none; -webkit-user-select: none;
+  }
+  h1 { font-size: clamp(26px, 6vw, 38px); letter-spacing: .08em; text-shadow: 0 0 18px rgba(160,170,255,.8); }
+  .sub { margin: 6px 0 16px; font-size: 14px; color: #c9c6f5; text-align: center; line-height: 1.7; }
+  .status {
+    display: flex; gap: 18px; align-items: center; margin-bottom: 12px;
+    font-size: 15px; font-weight: bold;
+  }
+  .status .count { color: #ffe9a8; }
+  #board {
+    display: grid; grid-template-columns: repeat(8, 1fr);
+    width: min(92vw, 520px); aspect-ratio: 1;
+    border: 3px solid #e8e6ff; border-radius: 10px; overflow: hidden;
+    box-shadow: 0 0 34px rgba(120,130,255,.45);
+    touch-action: manipulation;
+  }
+  .cell {
+    position: relative; display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: clamp(22px, 6.4vw, 38px); line-height: 1;
+    border: 0 solid rgba(20,20,51,.55);
+  }
+  .cell .x { color: rgba(30,30,70,.55); font-size: .62em; font-weight: bold; pointer-events: none; }
+  .cell .x.auto { color: rgba(30,30,70,.28); }
+  .cell .planet { pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0,0,0,.35)); }
+  .cell.bad { background-image: repeating-linear-gradient(45deg, rgba(255,60,80,.55) 0 8px, rgba(255,60,80,.25) 8px 16px) !important; }
+  .cell.bad .planet { filter: drop-shadow(0 0 6px rgba(255,0,40,.9)); }
+  .controls {
+    display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;
+    margin-top: 18px; align-items: center;
+  }
+  button {
+    font-family: inherit; font-size: 15px; font-weight: bold; cursor: pointer;
+    border: none; border-radius: 999px; padding: 10px 20px;
+    background: linear-gradient(180deg, #7b7fe0, #565bd0); color: #fff;
+    box-shadow: 0 3px 10px rgba(90,100,230,.5);
+  }
+  button:active { transform: translateY(1px); }
+  button.sub-btn { background: rgba(255,255,255,.14); color: #e8e6ff; box-shadow: none; border: 1px solid rgba(255,255,255,.35); }
+  label.toggle {
+    display: flex; align-items: center; gap: 7px; font-size: 14px; cursor: pointer;
+    background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.3);
+    border-radius: 999px; padding: 9px 16px;
+  }
+  label.toggle input { width: 17px; height: 17px; accent-color: #8f94ff; }
+  #clear {
+    display: none; margin-top: 18px; text-align: center;
+    font-size: clamp(20px, 5vw, 28px); font-weight: bold; color: #ffe9a8;
+    text-shadow: 0 0 16px rgba(255,210,90,.8);
+    animation: pop .5s ease;
+  }
+  @keyframes pop { 0% { transform: scale(.6); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+  .rules { margin-top: 22px; max-width: 520px; font-size: 13.5px; color: #b9b6e8; line-height: 1.9; }
+  .rules b { color: #e8e6ff; }
+  .sparkle { position: fixed; pointer-events: none; font-size: 20px; animation: fall 2.2s ease-in forwards; z-index: 10; }
+  @keyframes fall { to { transform: translateY(105vh) rotate(320deg); opacity: 0; } }
+</style>
+</head>
+<body>
+  <h1>✨ ほしあつめパズル ✨</h1>
+  <p class="sub">各行・各列・各色の星雲に、天体を1つずつ置こう。<br>天体同士は、ななめも含めて隣り合えないよ。</p>
+  <div class="status"><span>あつめた天体 <span class="count" id="count">0</span> / 8</span><span id="timer">⏱ 0:00</span></div>
+  <div id="board"></div>
+  <div id="clear">🎉 ぜんぶ集まった！クリア！ 🎉</div>
+  <div class="controls">
+    <button id="new">🌌 新しい盤面</button>
+    <button id="reset" class="sub-btn">↩ やり直し</button>
+    <button id="undo" class="sub-btn">ひとつ戻す</button>
+    <button id="hint" class="sub-btn">💡 ヒント</button>
+    <label class="toggle"><input type="checkbox" id="autox" checked>置いたら自動で✕</label>
+  </div>
+  <div class="rules">
+    <b>遊び方</b><br>
+    ・マスをタップすると 空 → ✕（候補消し）→ 天体 → 空 と切り替わります<br>
+    ・各行・各列・各色の星雲に天体はちょうど1つずつ<br>
+    ・天体同士は上下左右・ななめの隣接マスに置けません<br>
+    ・ルール違反の天体は赤くなります<br>
+    ・どの盤面も<b>答えは1つだけ</b>で、<b>推理だけで解ける</b>ことが保証されています
+  </div>
+<script>
+// ===== ほしあつめパズル 生成ロジック =====
+// 保証: (1) 解はちょうど1つ (2) 基本推論の繰り返しだけで全駒が確定する（当てずっぽう不要）
+const N = 8;
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+// 条件（各行・各列1個、隣接不可）を満たす解配置をランダム生成
+function randSolution() {
+  const p = new Array(N).fill(-1), used = new Set();
+  (function bt(r) {
+    if (r === N) return true;
+    for (const c of shuffle([...Array(N).keys()])) {
+      if (used.has(c) || (r > 0 && Math.abs(p[r - 1] - c) <= 1)) continue;
+      p[r] = c; used.add(c);
+      if (bt(r + 1)) return true;
+      used.delete(c); p[r] = -1;
+    }
+    return false;
+  })(0);
+  return p;
+}
+
+// 解の各マスを種に領域を成長させる（各領域は連結、サイズはなるべく均等に）
+function growRegions(sol) {
+  const reg = Array.from({ length: N }, () => new Array(N).fill(-1));
+  const size = new Array(N).fill(1);
+  sol.forEach((c, r) => reg[r][c] = r);
+  let remaining = N * N - N;
+  while (remaining > 0) {
+    const frontier = [];
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (reg[r][c] === -1) {
+      const neigh = new Set();
+      for (const [dr, dc] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+        const nr = r + dr, nc = c + dc;
+        if (nr >= 0 && nr < N && nc >= 0 && nc < N && reg[nr][nc] !== -1) neigh.add(reg[nr][nc]);
+      }
+      if (neigh.size) frontier.push([r, c, [...neigh]]);
+    }
+    const [r, c, neigh] = frontier[Math.floor(Math.random() * frontier.length)];
+    neigh.sort((a, b) => size[a] - size[b]);
+    const g = neigh[Math.floor(Math.random() * Math.min(neigh.length, 2))];
+    reg[r][c] = g; size[g]++; remaining--;
+  }
+  return reg;
+}
+
+// 解を最大 limit 個まで列挙
+function findSolutions(reg, limit = 2) {
+  const sols = [], p = new Array(N).fill(-1);
+  const usedCol = new Set(), usedReg = new Set();
+  (function bt(r) {
+    if (sols.length >= limit) return;
+    if (r === N) { sols.push([...p]); return; }
+    for (let c = 0; c < N; c++) {
+      if (usedCol.has(c) || usedReg.has(reg[r][c]) || (r > 0 && Math.abs(p[r - 1] - c) <= 1)) continue;
+      p[r] = c; usedCol.add(c); usedReg.add(reg[r][c]);
+      bt(r + 1);
+      usedCol.delete(c); usedReg.delete(reg[r][c]); p[r] = -1;
+    }
+  })(0);
+  return sols;
+}
+
+function connected(reg, g, exclude) {
+  let start = null, total = 0;
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++)
+    if (reg[r][c] === g && !(exclude && r === exclude[0] && c === exclude[1])) { total++; if (!start) start = [r, c]; }
+  if (total === 0) return false;
+  const seen = new Set([start.join(',')]), stack = [start];
+  while (stack.length) {
+    const [r, c] = stack.pop();
+    for (const [dr, dc] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+      const nr = r + dr, nc = c + dc;
+      if (nr < 0 || nr >= N || nc < 0 || nc >= N || reg[nr][nc] !== g) continue;
+      if (exclude && nr === exclude[0] && nc === exclude[1]) continue;
+      const k = nr + ',' + nc;
+      if (!seen.has(k)) { seen.add(k); stack.push([nr, nc]); }
+    }
+  }
+  return seen.size === total;
+}
+
+// 別解が存在する間、別解の駒マスを「別解の他の駒と同じ領域」へ移して別解を潰す
+// （解マス自体は動かさないので本来の解は常に有効。領域の連結性も保つ）
+function repairToUnique(reg, sol, maxIter = 300) {
+  for (let iter = 0; iter < maxIter; iter++) {
+    const sols = findSolutions(reg, 2);
+    if (sols.length === 1) return true;
+    const alt = sols.find(s => s.some((c, r) => c !== sol[r]));
+    if (!alt) return true;
+    const moves = [];
+    for (let r = 0; r < N; r++) {
+      if (alt[r] === sol[r]) continue;
+      const c = alt[r], g = reg[r][c];
+      const targets = new Set();
+      for (let r2 = 0; r2 < N; r2++) if (r2 !== r) targets.add(reg[r2][alt[r2]]);
+      for (const h of targets) {
+        if (h === g) continue;
+        let adj = false;
+        for (const [dr, dc] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+          const nr = r + dr, nc = c + dc;
+          if (nr >= 0 && nr < N && nc >= 0 && nc < N && reg[nr][nc] === h) adj = true;
+        }
+        if (!adj || !connected(reg, g, [r, c])) continue;
+        moves.push([r, c, h]);
+      }
+    }
+    if (!moves.length) return false;
+    const [r, c, h] = moves[Math.floor(Math.random() * moves.length)];
+    reg[r][c] = h;
+  }
+  return false;
+}
+
+// 人間向け基本推論だけで全駒が確定するか
+// ルール: 行/列/領域で候補が1つ→確定、確定駒の行・列・領域・隣接を除外、
+// 領域が1行/1列に収まる場合の除外、行/列が1領域に収まる場合の除外、
+// 2〜3領域が2〜3行/列に収まる場合の除外、2〜3行が2〜3領域/列に収まる場合の除外
+function logicSolve(reg) {
+  let cand = Array.from({ length: N }, () => new Set([...Array(N).keys()]));
+  const queen = new Array(N).fill(-1), queenCol = new Array(N).fill(-1), queenReg = new Array(N).fill(-1);
+  const elim = (r, c) => cand[r].delete(c);
+  function place(r, c) {
+    queen[r] = c; queenCol[c] = r; queenReg[reg[r][c]] = r;
+    for (let rr = 0; rr < N; rr++) for (let cc = 0; cc < N; cc++) {
+      if (rr === r && cc === c) continue;
+      if (rr === r || cc === c || reg[rr][cc] === reg[r][c] || (Math.abs(rr - r) <= 1 && Math.abs(cc - c) <= 1)) elim(rr, cc);
+    }
+    cand[r] = new Set([c]);
+  }
+  const cellsOfRegion = g => {
+    const a = [];
+    for (let r = 0; r < N; r++) if (queen[r] === -1) for (const c of cand[r]) if (reg[r][c] === g) a.push([r, c]);
+    return a;
+  };
+  const combos = (arr, k) => k === 1 ? arr.map(x => [x]) : arr.flatMap((x, i) => combos(arr.slice(i + 1), k - 1).map(y => [x, ...y]));
+  let progress = true, guard = 0;
+  while (progress && guard++ < 300) {
+    progress = false;
+    for (let r = 0; r < N; r++) if (queen[r] === -1) {
+      if (cand[r].size === 0) return false;
+      if (cand[r].size === 1) { place(r, [...cand[r]][0]); progress = true; }
+    }
+    for (let c = 0; c < N; c++) if (queenCol[c] === -1) {
+      const rows = [];
+      for (let r = 0; r < N; r++) if (queen[r] === -1 && cand[r].has(c)) rows.push(r);
+      if (!rows.length) return false;
+      if (rows.length === 1) { place(rows[0], c); progress = true; }
+    }
+    for (let g = 0; g < N; g++) if (queenReg[g] === -1) {
+      const cells = cellsOfRegion(g);
+      if (!cells.length) return false;
+      if (cells.length === 1) { place(cells[0][0], cells[0][1]); progress = true; }
+    }
+    if (queen.every(q => q !== -1)) return true;
+    for (let g = 0; g < N; g++) if (queenReg[g] === -1) {
+      const cells = cellsOfRegion(g);
+      const rows = new Set(cells.map(x => x[0])), cols = new Set(cells.map(x => x[1]));
+      if (rows.size === 1) { const r = [...rows][0]; for (const c of [...cand[r]]) if (reg[r][c] !== g && elim(r, c)) progress = true; }
+      if (cols.size === 1) { const c = [...cols][0]; for (let r = 0; r < N; r++) if (queen[r] === -1 && reg[r][c] !== g && elim(r, c)) progress = true; }
+    }
+    for (let r = 0; r < N; r++) if (queen[r] === -1) {
+      const regs = new Set([...cand[r]].map(c => reg[r][c]));
+      if (regs.size === 1) {
+        const g = [...regs][0];
+        for (let rr = 0; rr < N; rr++) if (rr !== r && queen[rr] === -1)
+          for (const c of [...cand[rr]]) if (reg[rr][c] === g && elim(rr, c)) progress = true;
+      }
+    }
+    for (let c = 0; c < N; c++) if (queenCol[c] === -1) {
+      const rows = [];
+      for (let r = 0; r < N; r++) if (queen[r] === -1 && cand[r].has(c)) rows.push(r);
+      const regs = new Set(rows.map(r => reg[r][c]));
+      if (regs.size === 1) {
+        const g = [...regs][0];
+        for (let r = 0; r < N; r++) if (queen[r] === -1)
+          for (const cc of [...cand[r]]) if (cc !== c && reg[r][cc] === g && elim(r, cc)) progress = true;
+      }
+    }
+    const openRegs = [...Array(N).keys()].filter(g => queenReg[g] === -1);
+    const openRows = [...Array(N).keys()].filter(r => queen[r] === -1);
+    for (const k of [2, 3]) {
+      for (const subset of combos(openRegs, k)) {
+        const cells = subset.flatMap(g => cellsOfRegion(g));
+        const rows = new Set(cells.map(x => x[0])), cols = new Set(cells.map(x => x[1]));
+        if (rows.size === k)
+          for (const r of rows) for (const c of [...cand[r]]) if (!subset.includes(reg[r][c]) && elim(r, c)) progress = true;
+        if (cols.size === k)
+          for (let r = 0; r < N; r++) if (queen[r] === -1)
+            for (const c of [...cand[r]]) if (cols.has(c) && !subset.includes(reg[r][c]) && elim(r, c)) progress = true;
+      }
+      for (const subset of combos(openRows, k)) {
+        const regs = new Set(), cols = new Set();
+        subset.forEach(r => [...cand[r]].forEach(c => { regs.add(reg[r][c]); cols.add(c); }));
+        if (regs.size === k)
+          for (let r = 0; r < N; r++) if (queen[r] === -1 && !subset.includes(r))
+            for (const c of [...cand[r]]) if (regs.has(reg[r][c]) && elim(r, c)) progress = true;
+        if (cols.size === k)
+          for (let r = 0; r < N; r++) if (queen[r] === -1 && !subset.includes(r))
+            for (const c of [...cand[r]]) if (cols.has(c) && elim(r, c)) progress = true;
+      }
+    }
+    if (queen.every(q => q !== -1)) return true;
+  }
+  return queen.every(q => q !== -1);
+}
+
+// 一意解かつ推理で解ける盤面を生成
+function generatePuzzle() {
+  while (true) {
+    const sol = randSolution();
+    const reg = growRegions(sol);
+    if (!repairToUnique(reg, sol)) continue;
+    if (!logicSolve(reg)) continue;
+    return { regions: reg, solution: sol };
+  }
+}
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = { N, generatePuzzle, findSolutions, logicSolve, connected };
+}
+
+</script>
+<script>
+// ===== UI =====
+const PLANETS = ['🌍','🪐','🌙','☀️','⭐','🌟','💫','☄️'];
+const COLORS = ['#f7b8c4','#a8dadc','#ffe3a3','#b8b5ff','#a7e8bd','#ffc4a3','#9fd8ff','#e3b3ff'];
+let regions, solution, planetOf, colorOf;
+let state; // 0=空 1=✕ 2=天体
+let history = [];
+let cleared = false, startTime = null, timerId = null;
+
+const boardEl = document.getElementById('board');
+const countEl = document.getElementById('count');
+const clearEl = document.getElementById('clear');
+const timerEl = document.getElementById('timer');
+const autoxEl = document.getElementById('autox');
+
+function newGame() {
+  const p = generatePuzzle();
+  regions = p.regions; solution = p.solution;
+  planetOf = shuffle([...PLANETS]);
+  colorOf = shuffle([...COLORS]);
+  state = Array.from({ length: N }, () => new Array(N).fill(0));
+  history = []; cleared = false;
+  clearEl.style.display = 'none';
+  startTime = Date.now();
+  clearInterval(timerId);
+  timerId = setInterval(tick, 500); tick();
+  render();
+}
+function tick() {
+  if (!startTime) return;
+  const s = Math.floor((Date.now() - startTime) / 1000);
+  timerEl.textContent = '⏱ ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+}
+function queens() {
+  const q = [];
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (state[r][c] === 2) q.push([r, c]);
+  return q;
+}
+function conflictSet(q) {
+  const bad = new Set();
+  for (let i = 0; i < q.length; i++) for (let j = i + 1; j < q.length; j++) {
+    const [r1, c1] = q[i], [r2, c2] = q[j];
+    if (r1 === r2 || c1 === c2 || regions[r1][c1] === regions[r2][c2] ||
+        (Math.abs(r1 - r2) <= 1 && Math.abs(c1 - c2) <= 1)) {
+      bad.add(r1 + ',' + c1); bad.add(r2 + ',' + c2);
+    }
+  }
+  return bad;
+}
+function autoXSet(q) {
+  const s = new Set();
+  if (!autoxEl.checked) return s;
+  for (const [r, c] of q)
+    for (let rr = 0; rr < N; rr++) for (let cc = 0; cc < N; cc++) {
+      if (rr === r && cc === c) continue;
+      if (rr === r || cc === c || regions[rr][cc] === regions[r][c] ||
+          (Math.abs(rr - r) <= 1 && Math.abs(cc - c) <= 1)) s.add(rr + ',' + cc);
+    }
+  return s;
+}
+function render() {
+  const q = queens(), bad = conflictSet(q), ax = autoXSet(q);
+  countEl.textContent = q.length;
+  boardEl.innerHTML = '';
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+    const cell = document.createElement('div');
+    cell.className = 'cell' + (bad.has(r + ',' + c) ? ' bad' : '');
+    cell.style.background =
+      'radial-gradient(circle at 30% 25%, rgba(255,255,255,.45), rgba(255,255,255,0) 55%), ' + colorOf[regions[r][c]];
+    const bw = d => d ? '3px' : '1px';
+    cell.style.borderTopWidth    = bw(r === 0 || regions[r - 1][c] !== regions[r][c]);
+    cell.style.borderBottomWidth = bw(r === N - 1 || regions[r + 1][c] !== regions[r][c]);
+    cell.style.borderLeftWidth   = bw(c === 0 || regions[r][c - 1] !== regions[r][c]);
+    cell.style.borderRightWidth  = bw(c === N - 1 || regions[r][c + 1] !== regions[r][c]);
+    cell.style.borderColor = 'rgba(20,20,51,.65)';
+    if (state[r][c] === 2) cell.innerHTML = '<span class="planet">' + planetOf[regions[r][c]] + '</span>';
+    else if (state[r][c] === 1) cell.innerHTML = '<span class="x">✕</span>';
+    else if (ax.has(r + ',' + c)) cell.innerHTML = '<span class="x auto">✕</span>';
+    cell.addEventListener('click', () => tap(r, c));
+    boardEl.appendChild(cell);
+  }
+  if (!cleared && q.length === N && bad.size === 0) {
+    cleared = true;
+    clearInterval(timerId);
+    clearEl.style.display = 'block';
+    celebrate();
+  }
+}
+function tap(r, c) {
+  if (cleared) return;
+  history.push(state.map(row => [...row]));
+  if (history.length > 200) history.shift();
+  const ax = autoXSet(queens());
+  if (state[r][c] === 0 && ax.has(r + ',' + c)) state[r][c] = 2; // 自動✕表示中は天体へ
+  else state[r][c] = (state[r][c] + 1) % 3;
+  render();
+}
+function celebrate() {
+  const stars = ['⭐','🌟','✨','💫','🪐','🌙'];
+  for (let i = 0; i < 40; i++) {
+    const s = document.createElement('div');
+    s.className = 'sparkle';
+    s.textContent = stars[Math.floor(Math.random() * stars.length)];
+    s.style.left = Math.random() * 100 + 'vw';
+    s.style.top = '-40px';
+    s.style.animationDelay = (Math.random() * 0.8) + 's';
+    document.body.appendChild(s);
+    setTimeout(() => s.remove(), 3200);
+  }
+}
+document.getElementById('new').addEventListener('click', newGame);
+document.getElementById('reset').addEventListener('click', () => {
+  history.push(state.map(row => [...row]));
+  state = Array.from({ length: N }, () => new Array(N).fill(0));
+  cleared = false; clearEl.style.display = 'none';
+  startTime = Date.now(); clearInterval(timerId); timerId = setInterval(tick, 500); tick();
+  render();
+});
+document.getElementById('undo').addEventListener('click', () => {
+  if (!history.length) return;
+  state = history.pop();
+  cleared = false; clearEl.style.display = 'none';
+  render();
+});
+document.getElementById('hint').addEventListener('click', () => {
+  if (cleared) return;
+  const missing = [];
+  for (let r = 0; r < N; r++) if (state[r][solution[r]] !== 2) missing.push(r);
+  if (!missing.length) return;
+  history.push(state.map(row => [...row]));
+  const r = missing[Math.floor(Math.random() * missing.length)];
+  // その行・列・領域の間違い天体を消してから正解を置く
+  for (const [qr, qc] of queens())
+    if (qr === r || qc === solution[r] || regions[qr][qc] === regions[r][solution[r]]) state[qr][qc] = 0;
+  state[r][solution[r]] = 2;
+  render();
+});
+autoxEl.addEventListener('change', render);
+newGame();
+</script>
+</body>
+</html>
