@@ -1,6 +1,6 @@
 // ほうせきパズル service worker（オフライン対応）
 // 相対パスで書いているので GitHub Pages のサブパスでも動く
-const CACHE_NAME = 'houseki-puzzle-v1';
+const CACHE_NAME = 'houseki-puzzle-v2';
 const ASSETS = [
   './',
   './index.html',
@@ -28,10 +28,26 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
+  const url = new URL(event.request.url);
+  const isPage = event.request.mode === 'navigate' ||
+    url.pathname.endsWith('/') || url.pathname.endsWith('/index.html');
+  if (isPage) {
+    // ページ本体はネットワーク優先（更新がすぐ反映される。オフライン時はキャッシュ）
+    event.respondWith(
+      fetch(event.request).then(response => {
+        if (response && response.ok && url.origin === self.location.origin) {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put('./index.html', copy));
+        }
+        return response;
+      }).catch(() => caches.match('./index.html', { ignoreSearch: true }))
+    );
+    return;
+  }
   event.respondWith(
     caches.match(event.request, { ignoreSearch: true }).then(cached => {
       const network = fetch(event.request).then(response => {
-        if (response && response.ok && new URL(event.request.url).origin === self.location.origin) {
+        if (response && response.ok && url.origin === self.location.origin) {
           const copy = response.clone();
           caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
         }
