@@ -24,72 +24,60 @@
     color: #f2f5fc;
     min-height: 100dvh;
     display: flex; flex-direction: column; align-items: center;
-    padding: 0 12px 36px;
+    padding: 0 8px;
     user-select: none; -webkit-user-select: none;
     -webkit-tap-highlight-color: transparent;
   }
   h1 {
-    font-size: clamp(24px, 5.5dvh, 40px); letter-spacing: .1em; font-weight: 800;
+    font-size: clamp(22px, 4dvh, 32px); letter-spacing: 0; line-height: 1.15; font-weight: 800;
     display: flex; align-items: center; gap: .18em; color: #ffffff;
   }
   h1 svg { width: .95em; height: .95em; color: #ff8fc7; filter: drop-shadow(0 2px 6px rgba(255,120,190,.6)); }
 
-  .panel {
-    width: min(94vw, 540px);
-    background: rgba(255,255,255,.05);
-    border: 1px solid rgba(255,255,255,.1);
-    border-radius: 18px;
-    padding: 12px 14px;
-    display: flex; flex-direction: column; gap: 10px;
-    margin: 12px 0 10px;
+  .settings {
+    width: min(96vw, 560px);
+    display: flex; gap: 12px; align-items: center; justify-content: center;
+    margin: 8px 0 6px;
   }
-  .setting-row { display: flex; align-items: center; gap: 10px; }
-  .setting-label { font-size: 13px; font-weight: bold; color: #c9d4ea; width: 3.2em; flex: none; letter-spacing: .06em; }
-  .segmented {
-    flex: 1; display: flex; background: rgba(4,7,16,.55);
-    border: 1px solid rgba(255,255,255,.1); border-radius: 999px; padding: 3px; gap: 3px;
+  .settings label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: bold; color: #c9d4ea; }
+  .settings select {
+    font-family: inherit; font-size: 15px; font-weight: bold; cursor: pointer;
+    color: #fff; background-color: rgba(255,255,255,.09);
+    border: 1px solid rgba(255,255,255,.28); border-radius: 999px;
+    padding: 7px 30px 7px 14px; appearance: none; -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23c9d4ea' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 12px center;
   }
-  .segmented button {
-    flex: 1; font-family: inherit; font-size: 13.5px; font-weight: bold; cursor: pointer;
-    border: none; border-radius: 999px; padding: 7px 1px; background: transparent; color: #aebbd6;
-    transition: background .15s, color .15s; white-space: nowrap;
-  }
-  .segmented button.active {
-    background: linear-gradient(180deg, #ff9fd0, #e563a8); color: #fff;
-    box-shadow: 0 2px 10px rgba(240,110,180,.55);
-  }
+  .settings select option { color: #1a2236; }
+
 
   .status {
-    width: min(94vw, 540px); height: 40px;
+    width: min(96vw, 560px); height: 36px;
     display: flex; gap: 12px; align-items: center; justify-content: center;
-    margin-bottom: 8px;
+    margin-bottom: 4px;
   }
   .pill {
     display: inline-flex; align-items: center; gap: 6px;
-    background: #ffffff; border-radius: 999px; padding: 7px 20px;
+    background: #ffffff; border-radius: 999px; padding: 5px 18px;
     font-size: 16px; font-weight: 800; color: #2a3350;
-    min-width: 132px; justify-content: center; font-variant-numeric: tabular-nums;
+    min-width: 118px; justify-content: center; font-variant-numeric: tabular-nums;
     box-shadow: 0 3px 12px rgba(0,0,0,.35);
   }
   .pill svg { width: 19px; height: 19px; color: #e563a8; }
   .pill .count { color: #22a93c; }
   .pill .total { color: #b3543f; }
 
-  .chips {
-    width: min(94vw, 540px);
-    display: flex; gap: 8px; margin-bottom: 12px;
+  .rule-line {
+    width: min(96vw, 560px); text-align: center;
+    font-size: 12.5px; font-weight: bold; color: #93a3c4; line-height: 1.4;
+    margin-bottom: 6px; white-space: nowrap;
   }
-  .chip {
-    flex: 1; background: #1a2236; border-radius: 12px;
-    padding: 10px 6px; text-align: center;
-    font-size: 13px; font-weight: bold; color: #aebbd6; line-height: 1.45;
-    display: flex; align-items: center; justify-content: center;
-  }
+
 
   .app {
     height: 100dvh; width: 100%;
     display: flex; flex-direction: column; align-items: center;
-    padding: 14px 0 12px;
+    padding: 10px 0 8px;
   }
   .board-area {
     flex: 1; min-height: 0; width: 100%;
@@ -97,14 +85,17 @@
   }
   .board-wrap {
     position: relative;
-    height: min(100%, 94vw, 540px);
+    /* 盤面は画面幅いっぱい。ただし上下のUI分（約330px）を引いた高さを超えない */
+    width: min(96vw, 560px, calc(100dvh - 330px));
     aspect-ratio: 1 / 1;
     container-type: inline-size;
+    flex: none;
   }
-  @media (max-height: 640px) {
-    .chips { display: none; }
-    .panel { padding: 8px 12px; }
+  @media (max-height: 700px) {
+    .rule-line { display: none; }
+    .board-wrap { width: min(96vw, 560px, calc(100dvh - 300px)); }
   }
+
   #board {
     position: absolute; inset: 0;
     display: grid;
@@ -151,7 +142,7 @@
   @keyframes spin-gem { 0% { transform: rotate(-14deg) scale(1); } 50% { transform: rotate(14deg) scale(1.12); } 100% { transform: rotate(-14deg) scale(1); } }
 
   #clear {
-    height: 42px; flex: none; display: flex; align-items: center; justify-content: center;
+    height: 32px; flex: none; display: flex; align-items: center; justify-content: center;
     font-size: clamp(20px, 5.4vw, 28px); font-weight: 800; color: #ffe3f1;
     text-shadow: 0 0 18px rgba(255,150,205,.9);
     visibility: hidden;
@@ -160,12 +151,12 @@
   @keyframes pop { 0% { transform: scale(.6); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
 
   .controls {
-    display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center;
-    width: min(94vw, 540px);
+    display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center;
+    width: min(96vw, 560px);
   }
   .controls button {
-    font-family: inherit; font-size: 15px; font-weight: bold; cursor: pointer;
-    border: none; border-radius: 999px; padding: 11px 20px;
+    font-family: inherit; font-size: 14px; font-weight: bold; cursor: pointer;
+    border: none; border-radius: 999px; padding: 9px 16px;
     background: linear-gradient(180deg, #b18cff, #7d5ce0); color: #fff;
     box-shadow: 0 4px 14px rgba(140,100,240,.5);
   }
@@ -176,16 +167,12 @@
     border: 1px solid rgba(255,255,255,.25);
   }
   label.toggle {
-    display: inline-flex; align-items: center; gap: 7px; font-size: 14px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 7px; font-size: 13.5px; cursor: pointer;
     background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.22);
-    border-radius: 999px; padding: 10px 16px;
+    border-radius: 999px; padding: 8px 14px;
   }
   label.toggle input { width: 17px; height: 17px; accent-color: #e563a8; }
 
-  .rules { margin-top: 10px; width: min(94vw, 540px); font-size: 13.5px; color: #93a3c4; line-height: 1.95; }
-  .rules b { color: #e8eefb; }
-  .credit { margin-top: 14px; font-size: 11px; color: #5f6f92; }
-  .credit a { color: #7f92ba; }
   .sparkle { position: fixed; pointer-events: none; z-index: 10; animation: fall 2.2s ease-in forwards; }
   .sparkle svg { width: 22px; height: 22px; display: block; }
   @keyframes fall { to { transform: translateY(105vh) rotate(320deg); opacity: 0; } }
@@ -196,28 +183,26 @@
   <main class="app">
   <h1><svg><use href="#gem"/></svg>ほうせきパズル<svg><use href="#gem"/></svg></h1>
 
-  <div class="panel">
-    <div class="setting-row">
-      <span class="setting-label">サイズ</span>
-      <div class="segmented" id="size-seg">
-        <button data-size="6">6×6</button>
-        <button data-size="7">7×7</button>
-        <button data-size="8">8×8</button>
-        <button data-size="9">9×9</button>
-        <button data-size="10">10×10</button>
-        <button data-size="11">11×11</button>
-        <button data-size="12">12×12</button>
-      </div>
-    </div>
-    <div class="setting-row">
-      <span class="setting-label">レベル</span>
-      <div class="segmented" id="level-seg">
-        <button data-level="1">やさしい</button>
-        <button data-level="2">ふつう</button>
-        <button data-level="3">むずかしい</button>
-        <button data-level="4">ウルトラ級</button>
-      </div>
-    </div>
+  <div class="settings">
+    <label>サイズ
+      <select id="size-select">
+        <option value="6">6×6</option>
+        <option value="7">7×7</option>
+        <option value="8">8×8</option>
+        <option value="9">9×9</option>
+        <option value="10">10×10</option>
+        <option value="11">11×11</option>
+        <option value="12">12×12</option>
+      </select>
+    </label>
+    <label>レベル
+      <select id="level-select">
+        <option value="1">やさしい</option>
+        <option value="2">ふつう</option>
+        <option value="3">むずかしい</option>
+        <option value="4">ウルトラ級</option>
+      </select>
+    </label>
   </div>
 
   <div class="status">
@@ -225,11 +210,7 @@
     <span class="pill" id="timer">⏱ 0:00</span>
   </div>
 
-  <div class="chips">
-    <div class="chip">各色に宝石は1つ</div>
-    <div class="chip">各行・各列に宝石は1つ</div>
-    <div class="chip">宝石同士は接触禁止</div>
-  </div>
+  <p class="rule-line">各色・各行・各列に宝石は1つ／宝石同士は接触禁止</p>
 
   <div class="board-area">
     <div class="board-wrap" id="board-wrap">
@@ -248,15 +229,6 @@
   </div>
   </main>
 
-  <div class="rules">
-    <b>遊び方</b><br>
-    ・マスをタップすると 空 → ✕（候補消し）→ 宝石 → 空 と切り替わります<br>
-    ・各行・各列・各色のエリアに宝石はちょうど1つずつ<br>
-    ・宝石同士は上下左右・ななめの隣接マスに置けません<br>
-    ・ルール違反の宝石は赤くなります<br>
-    ・どの盤面も<b>答えは1つだけ</b>で、<b>推理だけで解ける</b>ことが保証されています
-  </div>
-  <p class="credit">宝石アイコン: <a href="https://icooon-mono.com/10614-%e5%ae%9d%e7%9f%b3%e3%81%ae%e7%84%a1%e6%96%99%e3%82%a2%e3%82%a4%e3%82%b3%e3%83%b3/" target="_blank" rel="noopener">ICOOON MONO</a>（色を変更して使用）</p>
 
 <script>
 // ===== ほうせきパズル 生成ロジック =====
@@ -819,23 +791,25 @@ function celebrate() {
   }
 }
 
-function syncSegmented() {
-  document.querySelectorAll('#size-seg button').forEach(b =>
-    b.classList.toggle('active', Number(b.dataset.size) === N));
-  document.querySelectorAll('#level-seg button').forEach(b =>
-    b.classList.toggle('active', Number(b.dataset.level) === level));
+function syncSelects() {
+  document.getElementById('size-select').value = String(N);
+  document.getElementById('level-select').value = String(level);
 }
 function changeSettings() {
   saveSettings();
-  syncSegmented();
+  syncSelects();
   prefetched = null;
   prefetchToken++; // 進行中の先読みを無効化
   newGame();
 }
-document.querySelectorAll('#size-seg button').forEach(b =>
-  b.addEventListener('click', () => { if (Number(b.dataset.size) !== N) { N = Number(b.dataset.size); changeSettings(); } }));
-document.querySelectorAll('#level-seg button').forEach(b =>
-  b.addEventListener('click', () => { if (Number(b.dataset.level) !== level) { level = Number(b.dataset.level); changeSettings(); } }));
+document.getElementById('size-select').addEventListener('change', e => {
+  const v = Number(e.target.value);
+  if (v !== N) { N = v; changeSettings(); }
+});
+document.getElementById('level-select').addEventListener('change', e => {
+  const v = Number(e.target.value);
+  if (v !== level) { level = v; changeSettings(); }
+});
 
 newBtn.addEventListener('click', newGame);
 document.getElementById('reset').addEventListener('click', () => {
@@ -866,7 +840,7 @@ document.getElementById('hint').addEventListener('click', () => {
 });
 autoxEl.addEventListener('change', () => { saveSettings(); render(); });
 
-syncSegmented();
+syncSelects();
 newGame();
 
 if ('serviceWorker' in navigator) {
