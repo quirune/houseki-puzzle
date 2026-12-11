@@ -154,6 +154,25 @@
     visibility: hidden;
   }
   #clear.show { visibility: visible; animation: pop .5s ease; }
+  #clear-overlay {
+    position: absolute; inset: 0; z-index: 4;
+    display: flex; align-items: center; justify-content: center;
+    pointer-events: none; opacity: 0; visibility: hidden;
+  }
+  #clear-overlay span {
+    font-family: "Hiragino Mincho ProN", "YuMincho", "Yu Mincho", "Noto Serif JP", serif;
+    font-size: clamp(44px, 15vw, 84px); font-weight: 700; letter-spacing: .14em;
+    color: #ffffff; text-indent: .14em;
+    text-shadow: 0 0 24px rgba(255,143,199,.95), 0 4px 18px rgba(10,15,30,.8);
+  }
+  #clear-overlay.show { visibility: visible; animation: clear-overlay 2.6s ease forwards; }
+  @keyframes clear-overlay {
+    0% { opacity: 0; transform: scale(.6); }
+    14% { opacity: 1; transform: scale(1.06); }
+    22% { transform: scale(1); }
+    78% { opacity: 1; }
+    100% { opacity: 0; transform: scale(1.04); visibility: hidden; }
+  }
   @keyframes pop { 0% { transform: scale(.6); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
 
   .controls {
@@ -180,7 +199,7 @@
   label.toggle input { width: 17px; height: 17px; accent-color: #e563a8; }
 
   .sparkle { position: fixed; pointer-events: none; z-index: 10; animation: fall 2.2s ease-in forwards; }
-  .sparkle svg { width: 22px; height: 22px; display: block; }
+  .sparkle svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 3px 6px rgba(10,15,30,.5)); }
   @keyframes fall { to { transform: translateY(105vh) rotate(320deg); opacity: 0; } }
 </style>
 </head>
@@ -224,6 +243,7 @@
     <div class="board-wrap" id="board-wrap">
       <div id="board"></div>
       <div id="generating"><svg><use href="#gem"/></svg><span>盤面をつくっています…</span></div>
+      <div id="clear-overlay"><span>CLEAR</span></div>
     </div>
   </div>
   <div id="clear">🎉 ぜんぶ集まった！クリア！ 🎉</div>
@@ -604,6 +624,7 @@ const boardWrapEl = document.getElementById('board-wrap');
 const countEl = document.getElementById('count');
 const totalEl = document.getElementById('total');
 const clearEl = document.getElementById('clear');
+const clearOverlayEl = document.getElementById('clear-overlay');
 const timerEl = document.getElementById('timer');
 const livesEl = document.getElementById('lives');
 const autoxEl = document.getElementById('autox');
@@ -742,8 +763,9 @@ function render() {
   if (!cleared && !gameOver && q.length === N) {
     cleared = true;
     clearInterval(timerId);
-    clearEl.textContent = '🎉 ぜんぶ集まった！クリア！ 🎉';
-    clearEl.classList.add('show');
+    clearOverlayEl.classList.remove('show');
+    void clearOverlayEl.offsetWidth; // アニメーションを最初から再生
+    clearOverlayEl.classList.add('show');
     celebrate();
   }
 }
@@ -899,15 +921,19 @@ for (const type of ['gesturestart', 'gesturechange', 'gestureend'])
   document.addEventListener(type, e => e.preventDefault(), { passive: false });
 function celebrate() {
   const colors = PALETTE.map(p => p.bg);
-  for (let i = 0; i < 42; i++) {
+  for (let i = 0; i < 64; i++) {
     const s = document.createElement('div');
     s.className = 'sparkle';
     s.innerHTML = '<svg style="color:' + colors[Math.floor(Math.random() * colors.length)] + '"><use href="#gem"/></svg>';
+    const size = 16 + Math.random() * 30;
+    s.style.width = size + 'px';
+    s.style.height = size + 'px';
     s.style.left = Math.random() * 100 + 'vw';
-    s.style.top = '-40px';
-    s.style.animationDelay = (Math.random() * 0.8) + 's';
+    s.style.top = '-56px';
+    s.style.animationDelay = (Math.random() * 0.9) + 's';
+    s.style.animationDuration = (1.9 + Math.random() * 1.1) + 's';
     document.body.appendChild(s);
-    setTimeout(() => s.remove(), 3200);
+    setTimeout(() => s.remove(), 4200);
   }
 }
 
