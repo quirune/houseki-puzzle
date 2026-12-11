@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>メルレチャットを開く</title>
+<style>
+  body { font-family: -apple-system, "Hiragino Maru Gothic ProN", sans-serif; background: #fff5f8; color: #5b3a44; display: flex; min-height: 100vh; margin: 0; align-items: center; justify-content: center; text-align: center; }
+  main { padding: 24px; }
+  a { display: inline-block; margin-top: 16px; padding: 12px 28px; border-radius: 999px; background: #9b7ede; color: #fff; font-weight: 700; text-decoration: none; }
+</style>
+</head>
+<body>
+<main>
+  <p>メルレチャットを開いてるよ…</p>
+  <a id="open" href="#">開かなかったらここをタップ</a>
+</main>
+<script>
+  var thread = new URLSearchParams(location.search).get("thread") || "";
+  if (/^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(thread)) {
+    var url = "hatch://thread/" + thread;
+    document.getElementById("open").href = url;
+    location.replace(url);
+  }
+</script>
+</body>
+</html>
