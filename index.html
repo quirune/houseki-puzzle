@@ -85,8 +85,8 @@
   }
   .board-wrap {
     position: relative;
-    /* 盤面は画面幅いっぱい。ただし上下のUI分（約330px）を引いた高さを超えない */
-    width: min(96vw, 560px, calc(100dvh - 330px));
+    /* 盤面は画面幅いっぱい。ただし上下のUI分（約348px）を引いた高さを超えない */
+    width: min(96vw, 560px, calc(100dvh - 348px));
     aspect-ratio: 1 / 1;
     container-type: inline-size;
     flex: none;
@@ -210,7 +210,7 @@
     <span class="pill" id="timer">⏱ 0:00</span>
   </div>
 
-  <p class="rule-line">各色・各行・各列に宝石は1つ／宝石同士は接触禁止</p>
+  <p class="rule-line">各色・各行・各列に宝石は1つ／宝石同士は接触禁止<br>タップで✕の付け外し／ダブルタップで宝石</p>
 
   <div class="board-area">
     <div class="board-wrap" id="board-wrap">
@@ -225,7 +225,7 @@
     <button id="reset" class="sub-btn">↩ やり直し</button>
     <button id="undo" class="sub-btn">ひとつ戻す</button>
     <button id="hint" class="sub-btn">💡 ヒント</button>
-    <label class="toggle"><input type="checkbox" id="autox" checked>置いたら自動で✕</label>
+    <label class="toggle"><input type="checkbox" id="autox">置いたら自動で✕</label>
   </div>
   </main>
 
@@ -555,12 +555,16 @@ try {
   const saved = JSON.parse(localStorage.getItem('hoseki-puzzle-settings') || '{}');
   if ([6, 7, 8, 9, 10, 11, 12].includes(saved.size)) N = saved.size;
   if ([1, 2, 3, 4].includes(saved.level)) level = saved.level;
-  if (typeof saved.autox === 'boolean') document.getElementById('autox').checked = saved.autox;
+  // 自動✕のデフォルトはオフ。旧デフォルト（オン）で保存された設定は引き継がず、
+  // 新デフォルト以降に明示的に切り替えた値（autoxVersion: 2）だけを復元する
+  if (saved.autoxVersion === 2 && typeof saved.autox === 'boolean')
+    document.getElementById('autox').checked = saved.autox;
 } catch (e) { /* localStorage不可でも遊べる */ }
 
 let regions = null, solution = null, colorOf = null;
 let state = null; // 0=空 1=✕ 2=宝石
 let history = [];
+let lastTap = null; // {r, c, time, historyPushed} ダブルタップ判定用
 let cleared = false, startTime = null, timerId = null;
 let generating = false;
 let prefetched = null; // {key, puzzle} 次の盤面を先読み生成しておく
@@ -579,7 +583,7 @@ const newBtn = document.getElementById('new');
 function saveSettings() {
   try {
     localStorage.setItem('hoseki-puzzle-settings',
-      JSON.stringify({ size: N, level, autox: autoxEl.checked }));
+      JSON.stringify({ size: N, level, autox: autoxEl.checked, autoxVersion: 2 }));
   } catch (e) { /* 無視 */ }
 }
 function settingsKey() { return N + 'x' + level; }
@@ -608,7 +612,7 @@ function applyPuzzle(puzzle) {
   regions = puzzle.regions; solution = puzzle.solution;
   colorOf = shuffle([...PALETTE]).slice(0, N);
   state = Array.from({ length: N }, () => new Array(N).fill(0));
-  history = []; cleared = false;
+  history = []; cleared = false; lastTap = null;
   clearEl.classList.remove('show');
   totalEl.textContent = N;
   boardWrapEl.style.setProperty('--n', N);
@@ -704,18 +708,34 @@ function pushHistory() {
   history.push(state.map(row => [...row]));
   if (history.length > 300) history.shift();
 }
-function tapCycle(r, c) {
+// タップ: 空→✕→空 のトグル（宝石のマスでは何もしない）
+// ダブルタップ: 宝石を置く／外す。シングルタップは待たずに即反映し、
+// 350ms以内に同じマスをもう一度タップしたら宝石の付け外しに切り替える。
+// undoはダブルタップ全体で1回分（1回目のタップ前の状態）に戻る。
+const DOUBLE_TAP_MS = 350;
+function handleTap(r, c) {
   if (cleared || generating || !regions) return;
-  pushHistory();
-  const ax = autoXSet(gems());
-  if (state[r][c] === 0 && ax.has(r + ',' + c)) state[r][c] = 2; // 自動✕表示中は宝石へ
-  else state[r][c] = (state[r][c] + 1) % 3;
-  render();
+  const now = performance.now();
+  if (lastTap && lastTap.r === r && lastTap.c === c && now - lastTap.time <= DOUBLE_TAP_MS) {
+    if (!lastTap.historyPushed) pushHistory(); // 宝石マスへの1回目は履歴を積んでいない
+    state[r][c] = state[r][c] === 2 ? 0 : 2;
+    lastTap = null;
+    render();
+    return;
+  }
+  let historyPushed = false;
+  if (state[r][c] === 0 || state[r][c] === 1) {
+    pushHistory();
+    historyPushed = true;
+    state[r][c] = state[r][c] === 0 ? 1 : 0;
+    render();
+  }
+  lastTap = { r, c, time: now, historyPushed };
 }
 
 // なぞってまとめて✕付け／消し（pointer events: タッチ・マウス共通）
 // 空マスからなぞる→通過した空マスに✕、✕からなぞる→通過した✕を消す。宝石は上書きしない。
-// 動かさずに離したら従来のタップ切替。undoはドラッグ1回分をまとめて戻す。
+// 動かさずに離したらタップ（空⇄✕、ダブルタップで宝石）。undoはドラッグ1回分をまとめて戻す。
 let drag = null; // {id, startR, startC, lastR, lastC, mode, moved, historyPushed}
 function cellFromEvent(e) {
   const rect = boardEl.getBoundingClientRect();
@@ -759,6 +779,7 @@ boardEl.addEventListener('pointermove', e => {
   const [r, c] = cell;
   if (r === drag.lastR && c === drag.lastC) return;
   if (!drag.mode) {
+    lastTap = null; // ドラッグになったらダブルタップ判定は取り消す
     const s = state[drag.startR][drag.startC];
     drag.mode = s === 0 ? 'paint' : s === 1 ? 'erase' : 'none';
     drag.moved = true;
@@ -772,10 +793,14 @@ function endDrag(e) {
   if (!drag || e.pointerId !== drag.id) return;
   const wasDrag = drag.moved, sr = drag.startR, sc = drag.startC;
   drag = null;
-  if (!wasDrag) tapCycle(sr, sc);
+  if (!wasDrag) handleTap(sr, sc);
 }
 boardEl.addEventListener('pointerup', endDrag);
-boardEl.addEventListener('pointercancel', endDrag);
+boardEl.addEventListener('pointercancel', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  drag = null; // キャンセル時はタップとして扱わない
+  lastTap = null;
+});
 boardEl.addEventListener('contextmenu', e => e.preventDefault());
 function celebrate() {
   const colors = PALETTE.map(p => p.bg);
@@ -816,14 +841,14 @@ document.getElementById('reset').addEventListener('click', () => {
   if (!regions || generating) return;
   history.push(state.map(row => [...row]));
   state = Array.from({ length: N }, () => new Array(N).fill(0));
-  cleared = false; clearEl.classList.remove('show');
+  cleared = false; lastTap = null; clearEl.classList.remove('show');
   startTime = Date.now(); clearInterval(timerId); timerId = setInterval(tick, 500); tick();
   render();
 });
 document.getElementById('undo').addEventListener('click', () => {
   if (!history.length || generating) return;
   state = history.pop();
-  cleared = false; clearEl.classList.remove('show');
+  cleared = false; lastTap = null; clearEl.classList.remove('show');
   render();
 });
 document.getElementById('hint').addEventListener('click', () => {
