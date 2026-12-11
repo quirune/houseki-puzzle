@@ -11,10 +11,10 @@
     }
   ],
   "lang": "ja",
-  "name": "ほうせきパズル",
+  "name": "宝石パズル",
   "orientation": "portrait",
   "scope": ".",
-  "short_name": "ほうせきパズル",
+  "short_name": "宝石パズル",
   "start_url": ".",
   "theme_color": "#0b1020"
 }
