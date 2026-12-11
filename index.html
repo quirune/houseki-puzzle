@@ -303,7 +303,7 @@ function solveCapped(N, reg, maxTier){
   const regionCells=Array.from({length:N},()=>[]);
   for(let r=0;r<N;r++)for(let c=0;c<N;c++)regionCells[reg[r][c]].push(r*N+c);
   let placed=0, tierUsed=1;
-  const stats={tier2Apps:0,tier3Apps:0,tier3k3Apps:0,tier4Apps:0,stalls:0,elims:0,hardRounds:0,initialPlaced:-1};
+  const stats={tier2Apps:0,tier3Apps:0,tier3k3Apps:0,tier4Apps:0,tier5Apps:0,stalls:0,elims:0,hardRounds:0,initialPlaced:-1};
   function place(r,c){
     queen[r]=c;queenCol[c]=r;queenReg[reg[r][c]]=r;placed++;
     const cb=1<<c, adj=cb|(cb<<1)|(cb>>1);
@@ -416,7 +416,9 @@ function solveCapped(N, reg, maxTier){
     if(maxTier<3)break;
     if(tierSubset([2,3],'tier3Apps')){tierUsed=Math.max(tierUsed,3);stats.hardRounds++;continue;}
     if(maxTier<4)break;
-    if(tierSubset([4],'tier4Apps')){tierUsed=4;stats.hardRounds++;continue;}
+    if(tierSubset([4],'tier4Apps')){tierUsed=Math.max(tierUsed,4);stats.hardRounds++;continue;}
+    if(maxTier<5)break;
+    if(tierSubset([5],'tier5Apps')){tierUsed=5;stats.hardRounds++;continue;}
     break;
   }
   let candTotal=0;
@@ -449,34 +451,41 @@ function connectedAfterRemove(N,reg,g,er,ec,size){
   return seen.size===size-1;
 }
 
-// レベル定義: 1=やさしい 2=ふつう 3=むずかしい 4=ウルトラ級
+// レベル定義: 1=見習い 2=職人 3=名匠 4=伝説 5=神業
+// tier2=収まり推論、tier3/4/5=2〜3つ組／4つ組／5つ組の部分集合推論
 function levelSpec(N, level){
-  if(level===1) return {cap:1, ok:s=>s.tierUsed===1};
-  if(level===2) return {cap:2, ok:s=>s.tierUsed===2 && s.stats.stalls>=2};
-  if(level===3) return {cap:3, ok:s=>s.tierUsed===3 && s.stats.stalls>=(N<=7?2:3)
-    && s.stats.tier3Apps>=25 && s.stats.initialPlaced<=Math.ceil(N*0.35)};
-  if(level===4) return {cap:3, ok:s=>s.tierUsed===3 && s.stats.stalls>=(N<=7?3:4)
-    && s.stats.tier3Apps>=(N<=7?30:100) && s.stats.initialPlaced<=Math.max(1,Math.floor(N*0.2))};
-  // 神業: 序盤の確定なし＋4つ組の部分集合推論（tier4）が必須（6×6は停滞回数で代替）
-  if(N<=6) return {cap:3, ok:s=>s.tierUsed===3 && s.stats.stalls>=5
-    && s.stats.initialPlaced===0};
-  return {cap:4, ok:s=>s.tierUsed===4 && s.stats.stalls>=(N<=7?3:5)
+  if(level===1) return {cap:2, ok:s=>s.tierUsed===2 && s.stats.stalls>=3};
+  if(level===2) return {cap:3, ok:s=>s.tierUsed===3 && s.stats.stalls>=(N<=7?4:4)
+    && s.stats.tier3Apps>=(N<=7?15:40) && s.stats.initialPlaced<=Math.ceil(N*0.25)};
+  if(level===3) return {cap:3, ok:s=>s.tierUsed===3 && s.stats.stalls>=(N<=7?5:6)
+    && s.stats.tier3Apps>=(N<=7?20:180) && s.stats.initialPlaced===0};
+  if(level===4){
+    if(N<=6) return {cap:3, ok:s=>s.tierUsed===3 && s.stats.stalls>=5
+      && s.stats.initialPlaced===0};
+    return {cap:4, ok:s=>s.tierUsed===4 && s.stats.stalls>=(N<=7?4:6)
+      && s.stats.initialPlaced===0};
+  }
+  // 神業: 5つ組の部分集合推論（tier5）が必須
+  if(N<=6) return {cap:4, ok:s=>s.tierUsed>=4 && s.stats.initialPlaced===0};
+  return {cap:5, ok:s=>s.tierUsed===5 && s.stats.stalls>=(N<=7?4:6)
     && s.stats.initialPlaced===0};
 }
 function difficultyScore(N, level, s){
   const st=s.stats;
-  const tier3Cap = level>=5 ? 600 : 150;
-  let bonus=st.stalls*120 + Math.min(st.tier3Apps,tier3Cap)*1.5 + Math.min(st.tier4Apps||0,200)*3 + Math.min(st.tier2Apps,80)*0.5;
+  const tier3Cap = level>=3 ? 600 : 150;
+  let bonus=st.stalls*120 + Math.min(st.tier3Apps,tier3Cap)*(level===3?3:1.5) + Math.min(st.tier4Apps||0,200)*3 + Math.min(st.tier5Apps||0,200)*5 + Math.min(st.tier2Apps,80)*0.5;
   if(level>=3) bonus+=Math.max(0, N*0.4-st.initialPlaced)*40;
-  if(level>=5 && s.tierUsed>=4) bonus+=1000;
-  return Math.min(bonus, level>=5 ? 3000 : 1500);
+  if(level===4 && s.tierUsed>=4) bonus+=1000;
+  if(level>=5 && s.tierUsed>=5) bonus+=1500;
+  else if(level>=5 && s.tierUsed>=4) bonus+=700;
+  return Math.min(bonus, level>=3 ? 3000 : 1500);
 }
 
 // 山登り生成器（ジェネレータ版: 一定ステップごとに yield して非同期分割できる）
 function* generatePuzzleGen(N, level, opts={}){
   const spec=levelSpec(N,level);
   const maxStepsPerRestart = opts.maxSteps ?? 4000;
-  const maxTotalSteps = opts.maxTotalSteps ?? (level>=5 ? 45000 : 90000);
+  const maxTotalSteps = opts.maxTotalSteps ?? (level>=3 ? 45000 : 90000);
   let restarts=0,totalSteps=0,best=null,bestScore=-Infinity;
   while(true){
     restarts++;
@@ -494,7 +503,7 @@ function* generatePuzzleGen(N, level, opts={}){
       if(cur.solved){
         if(spec.ok(cur)) return{regions:reg,solution:sol,steps:totalSteps,restarts,stats:cur.stats,tierUsed:cur.tierUsed};
         // 解けるが手応え不足: 最良候補を記録し、少し崩して再び登る
-        if(cur.tierUsed===(level===1?1:level===2?2:3) || (level>=5 && cur.tierUsed>=3)){
+        if(cur.tierUsed===(level===1?2:3) || (level>=4 && cur.tierUsed>=3)){
           const ds=difficultyScore(N,level,cur);
           if(ds>bestScore){bestScore=ds;best={regions:reg.map(r=>[...r]),solution:[...sol],stats:cur.stats,tierUsed:cur.tierUsed};}
         }
